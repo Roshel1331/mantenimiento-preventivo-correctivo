@@ -1,0 +1,4864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía De mantenimiento</title>
+  <style>
+    :root {
+      --blanco: #eef1f0;
+      --gris-superficie: #e5eae8;
+      --fondo: #dde4e1;
+      --verde-oscuro: #164b48;
+      --verde-medio: #216863;
+      --verde-acento: #2d847d;
+      --verde-suave: #d6e4e1;
+      --verde-borde: #9ec0ba;
+      --verde-selector: #4d887d;
+      --verde-selector-profundo: #386960;
+      --amarillo: #e8be4a;
+      --amarillo-hover: #f0c95c;
+      --amarillo-claro: #f2ebd2;
+      --amarillo-borde: #d4ab38;
+      --subrayado-guia: #ffe066;
+      --texto: #142625;
+      --texto-suave: #425c59;
+      --borde: #c4d1cd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Roboto, system-ui, -apple-system, Arial, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      line-height: 1.6;
+    }
+
+    /* ==================== PÁGINA PRINCIPAL CON FONDO ==================== */
+    .portada-solida {
+      position: relative;
+      display: none;
+      min-height: 100vh;
+      background-color: var(--verde-oscuro);
+      background-image: url("https://i.postimg.cc/250Y9VGb/f0123d80-4fc3-4256-b253-e2dcd39a8e2e.webp");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: #ffffff;
+      padding: 2rem 1.25rem;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .portada-solida.active {
+      display: flex;
+    }
+
+    .portada-velo {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 38, 36, 0.56);
+      z-index: 0;
+    }
+
+    .portada-centro {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 580px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.35rem;
+      animation: entradaSuave 0.45s ease-out both;
+    }
+
+    @keyframes entradaSuave {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulsoSuave {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(232, 190, 74, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 7px rgba(232, 190, 74, 0);
+      }
+    }
+
+    @keyframes carreteraFlujo {
+      0% {
+        background-position: 0 0;
+      }
+      100% {
+        background-position: 0 44px;
+      }
+    }
+
+    @keyframes cuadritoFlotar {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+
+    .portada-badge {
+      display: inline-block;
+      background: rgba(232, 190, 74, 0.94);
+      color: var(--verde-oscuro);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 0.32rem 0.85rem;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .portada-titulo {
+      font-size: 2.35rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .portada-opciones {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .opcion-portada {
+      width: 100%;
+      padding: 1.05rem 1.45rem;
+      border-radius: 12px;
+      font-size: 1.06rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 2px solid transparent;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .opcion-portada:hover {
+      transform: translateY(-3px) scale(1.01);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.34);
+      filter: brightness(1.03);
+    }
+
+    .opcion-portada:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    .opcion-verde {
+      background-color: var(--blanco);
+      color: var(--verde-oscuro);
+      border-color: var(--blanco);
+    }
+
+    .opcion-arena {
+      background-color: var(--amarillo);
+      color: var(--verde-oscuro);
+      border-color: var(--amarillo);
+    }
+
+    .portada-aviso {
+      font-size: 0.95rem;
+      color: #f1f8f7;
+      max-width: 500px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ==================== ENCABEZADO LIMPIO DE SECCIÓN SEPARADA + ESCUDO ==================== */
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .guia-topbar {
+      background: linear-gradient(135deg, var(--verde-oscuro) 0%, var(--verde-medio) 100%);
+      color: #ffffff;
+      padding: 1.15rem 1.75rem;
+      border-bottom: 4px solid var(--amarillo);
+      display: flex;
+      align-items: center;
+      gap: 0.95rem;
+    }
+
+    .flecha-salida-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 2px solid var(--amarillo);
+      background: rgba(238, 241, 240, 0.14);
+      color: var(--amarillo);
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .flecha-salida-btn:hover {
+      background: var(--amarillo);
+      color: var(--verde-oscuro);
+      transform: translateX(-2px);
+    }
+
+    .escudo-mini-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background-color: var(--blanco);
+      border: 2px solid var(--amarillo);
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .escudo-mini-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .guia-titulo-limpio {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    /* Contenedor */
+    .container {
+      max-width: 1100px;
+      margin: 1.75rem auto;
+      padding: 0 1.25rem 5rem;
+    }
+
+    /* Barra superior de la guía y actividades */
+    .guide-toolbar,
+    .act-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .act-toolbar {
+      margin-bottom: 0;
+    }
+
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .subtab-btn {
+      background: var(--blanco);
+      color: var(--verde-oscuro);
+      border: 2px solid var(--verde-medio);
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .subtab-btn.active {
+      background: var(--verde-oscuro);
+      color: #ffffff;
+      border-color: var(--verde-oscuro);
+    }
+
+    .quick-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .pill-verde {
+      background: var(--verde-suave);
+      color: var(--verde-oscuro);
+      border: 1px solid var(--verde-borde);
+    }
+
+    .pill-amarillo {
+      background: var(--amarillo-claro);
+      color: #5b4509;
+      border: 1px solid var(--amarillo-borde);
+    }
+
+    .guide-panel {
+      display: none;
+    }
+
+    .guide-panel.active {
+      display: block;
+    }
+
+    /* Tarjetas */
+    .card {
+      background: var(--blanco);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.35rem;
+      box-shadow: 0 6px 18px rgba(22, 75, 72, 0.06);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .card h3 {
+      font-size: 1.3rem;
+      color: var(--verde-oscuro);
+    }
+
+    .card h4 {
+      font-size: 1.05rem;
+      color: var(--verde-oscuro);
+    }
+
+    .lead-text {
+      color: var(--texto);
+      font-size: 1rem;
+    }
+
+    .step-badge,
+    .badge-verde {
+      background: var(--verde-medio);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 0.24rem 0.6rem;
+      border-radius: 5px;
+    }
+
+    .badge-yellow {
+      background: var(--amarillo);
+      color: var(--verde-oscuro);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 0.24rem 0.6rem;
+      border-radius: 5px;
+    }
+
+    /* Recuadro amarillo suave con título y concepto */
+    .callout-yellow {
+      margin-top: 1rem;
+      background: var(--amarillo-claro);
+      border-left: 5px solid var(--amarillo);
+      border-top: 1px solid #e6d7a5;
+      border-right: 1px solid #e6d7a5;
+      border-bottom: 1px solid #e6d7a5;
+      color: #3a2d08;
+      padding: 0.85rem 1rem;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .callout-yellow h4 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--verde-oscuro);
+      margin-bottom: 0.25rem;
+    }
+
+    .callout-yellow p {
+      font-size: 0.92rem;
+    }
+
+    /* Bloques técnicos dentro de la secuencia paso a paso */
+    .subbloque-tecnico {
+      margin-top: 1rem;
+      background: var(--gris-superficie);
+      border: 1px solid var(--borde);
+      border-left: 4px solid var(--verde-medio);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+    }
+
+    .subbloque-tecnico h4 {
+      margin-bottom: 0.45rem;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--verde-oscuro);
+    }
+
+    .panel-steps .step-list {
+      margin-top: 1.15rem;
+      list-style: none;
+      padding-left: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .panel-steps .step-list > li {
+      background: var(--gris-superficie);
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 0.9rem 1.05rem;
+      margin-bottom: 0;
+    }
+
+    .paso-cabecera {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .paso-cabecera strong {
+      color: var(--verde-oscuro);
+      font-size: 1rem;
+    }
+
+    .tiempo-tag {
+      background: var(--verde-suave);
+      color: var(--verde-oscuro);
+      border: 1px solid var(--verde-borde);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.16rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .verificacion-linea {
+      margin-top: 0.45rem;
+      font-size: 0.9rem;
+      color: var(--verde-oscuro);
+      background: var(--verde-suave);
+      border-left: 3px solid var(--verde-acento);
+      padding: 0.4rem 0.7rem;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .nota-apoyo-final {
+      margin-top: 1rem;
+      background: var(--verde-suave);
+      border: 1px solid var(--verde-borde);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.92rem;
+      color: var(--texto);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.35rem;
+      align-items: stretch;
+    }
+
+    .panel-verde {
+      border-top: 4px solid var(--verde-acento);
+    }
+
+    .panel-yellow {
+      border-top: 4px solid var(--amarillo);
+    }
+
+    .panel-steps {
+      border-left: 5px solid var(--verde-oscuro);
+    }
+
+    .clean-list,
+    .step-list {
+      padding-left: 1.3rem;
+    }
+
+    .clean-list li,
+    .step-list li {
+      margin-bottom: 0.55rem;
+    }
+
+    /* Subrayado / selección de respuesta en la guía */
+    .respuesta-subrayada {
+      background-color: var(--subrayado-guia);
+      color: #132423;
+      border-radius: 6px;
+      padding: 0.25rem 0.45rem;
+      box-shadow: 0 0 0 3px var(--amarillo);
+      transition: background-color 0.25s ease;
+    }
+
+    /* Imágenes uniformes y limpias */
+    .ejemplo-img {
+      margin-top: auto;
+      padding-top: 1rem;
+    }
+
+    .img-slot {
+      width: 100%;
+      height: 230px;
+      border: 2px solid var(--verde-acento);
+      background: var(--verde-suave);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: zoom-in;
+      position: relative;
+    }
+
+    .img-slot::after {
+      content: "Clic para ampliar";
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(22, 75, 72, 0.9);
+      color: var(--amarillo);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.22rem 0.55rem;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    .img-slot:hover {
+      border-color: var(--amarillo);
+    }
+
+    .img-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    figcaption {
+      margin-top: 0.45rem;
+      font-size: 0.85rem;
+      color: var(--texto-suave);
+    }
+
+    /* ==================== BOTÓN FLOTANTE ASISTENTE DE LA GUÍA ==================== */
+    .asistente-flotante-wrap {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.65rem;
+    }
+
+    .btn-flotante-asistente {
+      background: var(--verde-oscuro);
+      color: #ffffff;
+      border: 2px solid var(--amarillo);
+      padding: 0.72rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(20, 38, 37, 0.28);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-flotante-asistente:hover {
+      transform: translateY(-2px);
+      background: var(--verde-medio);
+    }
+
+    .asistente-recuadro {
+      width: 320px;
+      background: var(--blanco);
+      border: 2px solid var(--verde-oscuro);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+      box-shadow: 0 14px 32px rgba(20, 38, 37, 0.25);
+    }
+
+    .asistente-recuadro-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .asistente-saludo {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--verde-oscuro);
+    }
+
+    .asistente-x {
+      background: transparent;
+      border: none;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--texto-suave);
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .asistente-x:hover {
+      color: var(--verde-oscuro);
+    }
+
+    .asistente-flotante-form {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .asistente-flotante-form input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 0.5rem 0.65rem;
+      font-size: 0.88rem;
+    }
+
+    /* ==================== PANTALLA VERDE AZULADO: SELECCIONAR MINIJUEGO ==================== */
+    .selector-verde-pantalla {
+      position: relative;
+      min-height: 530px;
+      border-radius: 18px;
+      background-color: var(--verde-selector);
+      background-image:
+        radial-gradient(circle at 18% 20%, rgba(238, 241, 240, 0.2) 0%, transparent 42%),
+        radial-gradient(circle at 85% 80%, rgba(232, 190, 74, 0.16) 0%, transparent 45%),
+        linear-gradient(155deg, #5a9c90 0%, var(--verde-selector) 55%, var(--verde-selector-profundo) 100%);
+      background-size: cover;
+      background-position: center;
+      border: 3px solid var(--verde-oscuro);
+      box-shadow: 0 16px 34px rgba(22, 75, 72, 0.18), inset 0 1px 0 rgba(238, 241, 240, 0.28);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.25rem 1.5rem;
+    }
+
+    .selector-verde-velo {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 62, 59, 0.2);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .selector-verde-overlay {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+      animation: entradaSuave 0.38s ease-out both;
+    }
+
+    .selector-encabezado-vivo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .selector-chip {
+      background: var(--verde-oscuro);
+      color: var(--amarillo);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 0.24rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 190, 74, 0.55);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+    }
+
+    .selector-titulo-box {
+      background: rgba(238, 241, 240, 0.35);
+      backdrop-filter: blur(4px);
+      border: 1.5px solid rgba(20, 38, 37, 0.35);
+      border-bottom: 3px solid var(--amarillo);
+      color: #102221;
+      font-size: 1.48rem;
+      font-weight: 800;
+      padding: 0.55rem 1.85rem;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 8px 18px rgba(16, 34, 33, 0.14);
+    }
+
+    .selector-mantenimiento-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.7rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .act-tab-btn {
+      background: rgba(238, 241, 240, 0.92);
+      color: var(--verde-oscuro);
+      border: 2px solid var(--verde-oscuro);
+      padding: 0.52rem 1.15rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 12px rgba(16, 34, 33, 0.14);
+      transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .act-tab-btn:hover {
+      transform: translateY(-2px);
+      background: var(--blanco);
+    }
+
+    .act-tab-btn.active {
+      background: var(--verde-oscuro);
+      color: #ffffff;
+      border-color: var(--amarillo);
+      animation: pulsoSuave 2.4s infinite ease-in-out;
+    }
+
+    .selector-opciones-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(250px, 1fr));
+      gap: 1.15rem 1.65rem;
+    }
+
+    .selector-opcion-btn {
+      background: linear-gradient(145deg, #ecc352 0%, var(--amarillo) 100%);
+      border: 2px solid rgba(238, 241, 240, 0.55);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      padding: 1.1rem 1.25rem;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      text-align: left;
+      text-shadow: 0 2px 6px rgba(16, 34, 33, 0.35);
+      box-shadow: 0 8px 18px rgba(16, 34, 33, 0.22);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .selector-opcion-btn:hover {
+      background: linear-gradient(145deg, #f3ce66 0%, var(--amarillo-hover) 100%);
+      border-color: #ffffff;
+      transform: translateY(-3px) scale(1.015);
+      box-shadow: 0 12px 24px rgba(16, 34, 33, 0.3);
+    }
+
+    .selector-opcion-btn:active {
+      transform: translateY(-1px) scale(0.99);
+    }
+
+    .opcion-flecha {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #ffffff;
+      opacity: 0.92;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .selector-opcion-btn:hover .opcion-flecha {
+      transform: translateX(4px);
+    }
+
+    /* ==================== MINIJUEGO DE CASOS ==================== */
+    .caso-reto-panel {
+      background: var(--blanco);
+      border: 1.5px solid var(--borde);
+      border-top: 4px solid var(--amarillo);
+      border-radius: 14px;
+      padding: 1.65rem;
+      box-shadow: 0 10px 26px rgba(20, 38, 37, 0.08);
+      animation: entradaSuave 0.3s ease-out both;
+    }
+
+    .caso-reto-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .caso-reto-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .caso-tipo {
+      display: inline-block;
+      background: var(--amarillo-claro);
+      color: #6b4e06;
+      border: 1px solid var(--amarillo-borde);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.24rem 0.7rem;
+      border-radius: 6px;
+    }
+
+    .caso-puntaje {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--verde-oscuro);
+      background: var(--verde-suave);
+      border: 1px solid var(--verde-borde);
+      padding: 0.22rem 0.65rem;
+      border-radius: 6px;
+    }
+
+    .caso-reto-contador {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--verde-oscuro);
+      background: var(--gris-superficie);
+      border: 1px solid var(--borde);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .caso-pregunta {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--verde-oscuro);
+      line-height: 1.32;
+      margin-bottom: 0.45rem;
+    }
+
+    .caso-escenario {
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: var(--texto-suave);
+      margin-bottom: 1.25rem;
+    }
+
+    .opciones-reto-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .opcion-reto-fila {
+      width: 100%;
+      background: var(--gris-superficie);
+      border: 1.5px solid var(--borde);
+      border-radius: 10px;
+      padding: 0.95rem 1.15rem;
+      text-align: left;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--texto);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .opcion-reto-fila:hover:not(:disabled) {
+      border-color: var(--verde-medio);
+      background: var(--verde-suave);
+      transform: translateX(3px);
+    }
+
+    .opcion-reto-fila.correcta {
+      border-color: var(--verde-medio);
+      background: #cde4de;
+      color: #103633;
+      box-shadow: 0 0 0 2px rgba(33, 104, 99, 0.2);
+    }
+
+    .opcion-reto-fila.incorrecta {
+      border-color: #c94a38;
+      background: #f5e2df;
+      color: #6e1e14;
+    }
+
+    .opcion-reto-letra {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--verde-oscuro);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ==================== MINIJUEGO: ORDENA PASO A PASO ==================== */
+    .puzzle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .puzzle-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--verde-suave);
+      border: 1px solid var(--verde-borde);
+      border-radius: 8px;
+      padding: 0.78rem 0.95rem;
+    }
+
+    .puzzle-texto {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--texto);
+    }
+
+    .puzzle-controles {
+      display: flex;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    /* ==================== ESCENA CARRITO AL CENTRO + 3 CARRETERAS EN MOVIMIENTO ==================== */
+    .pista-carrito-escena {
+      margin-top: 1.15rem;
+      background: var(--gris-superficie);
+      border: 2px solid var(--verde-borde);
+      border-radius: 14px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .pista-instruccion-teclado {
+      font-size: 0.9rem;
+      color: var(--texto-suave);
+      text-align: center;
+      background: var(--blanco);
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 0.55rem 0.8rem;
+    }
+
+    .carreteras-triple-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(170px, 1fr));
+      gap: 0.9rem;
+      align-items: stretch;
+    }
+
+    .carretera-carril-card {
+      border: 2px solid var(--verde-oscuro);
+      border-radius: 12px;
+      padding: 0.75rem;
+      min-height: 165px;
+      background-color: #2f5754;
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(238, 241, 240, 0.75) 0px,
+          rgba(238, 241, 240, 0.75) 14px,
+          transparent 14px,
+          transparent 28px
+        );
+      background-size: 4px 44px;
+      background-repeat: repeat-y;
+      background-position: center 0;
+      animation: carreteraFlujo 2.6s linear infinite;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .carretera-carril-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--amarillo);
+    }
+
+    .carretera-carril-card.seleccionado {
+      border-color: var(--amarillo);
+      box-shadow: 0 0 0 3px rgba(232, 190, 74, 0.45);
+    }
+
+    .carretera-carril-card.correcta {
+      border-color: #1f7a68;
+      box-shadow: 0 0 0 3px rgba(45, 132, 125, 0.45);
+    }
+
+    .carretera-carril-card.incorrecta {
+      border-color: #c94a38;
+      box-shadow: 0 0 0 3px rgba(201, 74, 56, 0.35);
+    }
+
+    .cuadrito-respuesta-flotante {
+      width: 100%;
+      background: var(--blanco);
+      color: var(--texto);
+      border: 2px solid var(--verde-medio);
+      border-radius: 9px;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.38;
+      text-align: center;
+      box-shadow: 0 5px 12px rgba(16, 34, 33, 0.24);
+      animation: cuadritoFlotar 3.2s ease-in-out infinite;
+    }
+
+    .carretera-carril-card.seleccionado .cuadrito-respuesta-flotante {
+      background: var(--amarillo-claro);
+      border-color: var(--amarillo);
+      color: var(--verde-oscuro);
+    }
+
+    .carretera-carril-card.correcta .cuadrito-respuesta-flotante {
+      background: #cde4de;
+      border-color: var(--verde-medio);
+      color: #103633;
+    }
+
+    .carretera-carril-card.incorrecta .cuadrito-respuesta-flotante {
+      background: #f5e2df;
+      border-color: #c94a38;
+      color: #6e1e14;
+    }
+
+    .carretera-etiqueta-inferior {
+      background: rgba(22, 75, 72, 0.9);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .zona-centro-carrito {
+      background: var(--blanco);
+      border: 1.5px solid var(--borde);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .carrito-central-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: var(--verde-suave);
+      border: 2px solid var(--verde-oscuro);
+      border-radius: 999px;
+      padding: 0.45rem 1.15rem;
+      box-shadow: 0 5px 14px rgba(20, 38, 37, 0.12);
+      transition: transform 0.2s ease;
+    }
+
+    .carrito-central-box.llegada-ok {
+      transform: scale(1.06);
+      border-color: var(--verde-medio);
+      background: #cde4de;
+    }
+
+    .carrito-central-box.llegada-error {
+      transform: scale(1.04);
+      border-color: #c94a38;
+      background: #f5e2df;
+    }
+
+    .carrito-central-icono {
+      font-size: 1.55rem;
+      line-height: 1;
+    }
+
+    .carrito-central-etiqueta {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--verde-oscuro);
+    }
+
+    .controles-teclado-apoyo {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55rem;
+    }
+
+    .mensaje-estado-carrito {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .icono-resultado-grande {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .icono-resultado-ok {
+      background: var(--verde-medio);
+      color: #ffffff;
+    }
+
+    .icono-resultado-x {
+      background: #c94a38;
+      color: #ffffff;
+    }
+
+    /* ==================== MODO LÁSER ==================== */
+    .arena-visual {
+      position: relative;
+      background: var(--gris-superficie);
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+
+    .arena-controles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .rayo-laser {
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      width: 6px;
+      height: 110px;
+      background: linear-gradient(to top, #f4b400, #ff3b30);
+      border-radius: 999px;
+      box-shadow: 0 0 14px #ff3b30, 0 0 24px #f4b400;
+      transform: translateX(-50%);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Botones y cajas de retroalimentación */
+    input[type="text"] {
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--verde-borde);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: var(--blanco);
+      color: var(--texto);
+    }
+
+    input[type="text"]:focus {
+      outline: 2px solid var(--verde-acento);
+      border-color: var(--verde-acento);
+    }
+
+    .game-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .btn-primary {
+      background: var(--verde-oscuro);
+      color: #ffffff;
+      border: 2px solid var(--verde-oscuro);
+      padding: 0.68rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--verde-acento);
+      border-color: var(--verde-acento);
+    }
+
+    .btn-secondary {
+      background: var(--amarillo);
+      color: var(--verde-oscuro);
+      border: none;
+      padding: 0.65rem 1.05rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      filter: brightness(0.97);
+    }
+
+    .btn-mini {
+      background: var(--verde-suave);
+      color: var(--verde-oscuro);
+      border: 1px solid var(--verde-medio);
+      padding: 0.42rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-mini:hover {
+      background: #c5dbd6;
+    }
+
+    .btn-sm {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.84rem;
+    }
+
+    .btn-laser {
+      background: #1e4643;
+      color: var(--amarillo);
+      border: 2px solid var(--amarillo);
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-laser:hover {
+      background: var(--verde-oscuro);
+    }
+
+    .feedback-box,
+    .resultado-box,
+    .aviso-busqueda {
+      margin-top: 1rem;
+      padding: 0.95rem 1.15rem;
+      border-radius: 10px;
+      border: 1px solid var(--verde-borde);
+      background: var(--verde-suave);
+    }
+
+    .aviso-busqueda {
+      background: var(--amarillo-claro);
+      border-color: var(--amarillo-borde);
+      color: #493808;
+      margin-bottom: 1.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    /* Visor modal de imágenes */
+    .visor-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(22, 75, 72, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 9999;
+    }
+
+    .visor-modal.hidden {
+      display: none;
+    }
+
+    .visor-contenido {
+      position: relative;
+      background: var(--blanco);
+      border: 3px solid var(--amarillo);
+      border-radius: 12px;
+      padding: 1rem;
+      max-width: 920px;
+      width: 100%;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .visor-contenido img {
+      max-width: 100%;
+      max-height: 75vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .visor-caption {
+      margin-top: 0.75rem;
+      color: var(--verde-oscuro);
+      font-size: 0.92rem;
+      text-align: center;
+    }
+
+    .visor-cerrar {
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid var(--verde-oscuro);
+      background: var(--amarillo);
+      color: var(--verde-oscuro);
+      font-size: 1.4rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .visor-cerrar:hover {
+      background: var(--blanco);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .selector-opciones-grid,
+      .carreteras-triple-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .portada-titulo {
+        font-size: 1.85rem;
+      }
+
+      .caso-pregunta {
+        font-size: 1.18rem;
+      }
+
+      .img-slot {
+        height: 190px;
+      }
+
+      .asistente-recuadro {
+        width: 285px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== PÁGINA PRINCIPAL (PORTADA) ==================== -->
+  <section id="sec-inicio" class="portada-solida active">
+    <div class="portada-velo"></div>
+    <div class="portada-centro">
+      <div class="portada-badge">MANUAL TÉCNICO • MANTENIMIENTO</div>
+
+      <h1 class="portada-titulo">Guía De mantenimiento</h1>
+
+      <div class="portada-opciones">
+        <button type="button" id="btn-ir-guia-portada" class="opcion-portada opcion-verde">
+          Guía De mantenimiento
+        </button>
+        <button type="button" id="btn-ir-actividades-portada" class="opcion-portada opcion-arena">
+          Actividades Educativas
+        </button>
+      </div>
+
+      <p class="portada-aviso">Se recomienda leer la Guía para poder realizar las Actividades con mayor eficiencia.</p>
+    </div>
+  </section>
+
+  <!-- ==================== SECCIÓN 1: GUÍA DE MANTENIMIENTO (SEPARADA) ==================== -->
+  <section id="sec-guia" class="section">
+    <header class="guia-topbar">
+      <button type="button" id="btn-flecha-salida-guia" class="flecha-salida-btn" aria-label="Regresar al inicio" title="Regresar al inicio">
+        ←
+      </button>
+      <span class="escudo-mini-box" aria-label="Escudo del manual">
+        <img id="escudo-guia" src="https://i.postimg.cc/zDbLWrD0/ce90933d-fed4-4d3f-8966-3ae01fb96d30.webp" alt="Escudo de mantenimiento" />
+      </span>
+      <h2 class="guia-titulo-limpio">Guía de Mantenimiento</h2>
+    </header>
+
+    <main class="container">
+      <div id="aviso-busqueda" class="aviso-busqueda hidden">
+        <span id="aviso-busqueda-texto"></span>
+        <button type="button" id="btn-limpiar-subrayado" class="btn-mini">Quitar subrayado</button>
+      </div>
+
+      <div class="guide-toolbar">
+        <div class="subtabs">
+          <button type="button" class="subtab-btn active" data-guide="preventivo">Mantenimiento Preventivo</button>
+          <button type="button" class="subtab-btn" data-guide="correctivo">Mantenimiento Correctivo</button>
+        </div>
+        <div class="quick-legend">
+          <span class="pill pill-verde">Procedimiento y Herramientas</span>
+          <span class="pill pill-amarillo">Conceptos y Errores a Evitar</span>
+        </div>
+      </div>
+
+      <!-- ==================== GUÍA PREVENTIVO ==================== -->
+      <article id="guide-preventivo" class="guide-panel active">
+        <div class="card hero-concept" id="tema-prev-concepto">
+          <div class="card-header-line">
+            <span class="step-badge">CONCEPTO CLAVE</span>
+            <h3>Mantenimiento Preventivo</h3>
+          </div>
+          <p class="lead-text" data-subrayable="prev-concepto">
+            Es el conjunto de revisiones, limpiezas, ajustes y lubricaciones que se realizan <strong>ANTES</strong> de que ocurra una falla, siguiendo un calendario o contador de horas/ciclos. Su meta es mantener el equipo en buen estado, evitar paradas imprevistas y extender su vida útil.
+          </p>
+
+          <div class="callout-yellow">
+            <h4>Concepto: Mantenimiento Preventivo</h4>
+            <p data-subrayable="prev-concepto-resumen">Acción planificada antes de que el equipo falle para conservar su buen estado, prevenir averías y alargar su vida útil.</p>
+          </div>
+
+          <figure class="ejemplo-img" id="img-prev-general">
+            <div class="img-slot" data-img-slot="prev_general">
+              <img src="" alt="Ejemplo de mantenimiento preventivo" class="hidden" />
+            </div>
+            <figcaption><strong>Figura 1.</strong> Control y revisión preventiva del equipo.</figcaption>
+          </figure>
+        </div>
+
+        <div class="grid-2">
+          <div class="card panel-verde" id="tema-prev-herramientas">
+            <div class="card-header-line">
+              <span class="badge-verde">EQUIPAMIENTO</span>
+              <h3>Herramientas para Mantenimiento Preventivo</h3>
+            </div>
+            <ul class="clean-list">
+              <li data-subrayable="prev-herr-epp"><strong>Seguridad personal (EPP):</strong> Gafas de protección, guantes adecuados al riesgo, calzado de seguridad y mascarilla antipolvo.</li>
+              <li data-subrayable="prev-herr-limpieza"><strong>Limpieza técnica:</strong> Sopladora de aire o aire comprimido regulado, brocha antiestática de cerdas suaves, paño de microfibra y <strong>alcohol isopropílico</strong> para contactos/placas.</li>
+              <li data-subrayable="prev-herr-ajuste"><strong>Ajuste y lubricación:</strong> Juego de llaves mixtas/dados, destornilladores aislados, aceitera o engrasadora y <strong>lubricante especificado</strong> por el fabricante.</li>
+              <li data-subrayable="prev-herr-medicion"><strong>Medición y control:</strong> Multímetro digital (voltaje/continuidad) y termómetro infrarrojo (detección de puntos calientes).</li>
+            </ul>
+
+            <div class="callout-yellow">
+              <h4>Concepto: Herramientas Preventivas</h4>
+              <p>Elementos de protección, limpieza, ajuste y medición usados para revisar el estado del equipo sin dañarlo.</p>
+            </div>
+
+            <figure class="ejemplo-img" id="img-prev-herramientas">
+              <div class="img-slot" data-img-slot="prev_herramientas">
+                <img src="" alt="Herramientas de mantenimiento preventivo" class="hidden" />
+              </div>
+              <figcaption><strong>Figura 2.</strong> Herramientas utilizadas en mantenimiento preventivo.</figcaption>
+            </figure>
+          </div>
+
+          <div class="card panel-yellow" id="tema-prev-errores">
+            <div class="card-header-line">
+              <span class="badge-yellow">ALERTA OPERATIVA</span>
+              <h3>Errores que DEBES EVITAR en el Preventivo</h3>
+            </div>
+            <ul class="clean-list">
+              <li data-subrayable="prev-err-encendido"><strong>Intervenir o limpiar con el equipo encendido:</strong> Riesgo severo de atrapamiento, cortes o descarga eléctrica.</li>
+              <li data-subrayable="prev-err-agua"><strong>Aplicar agua, solventes agresivos o limpiadores domésticos en electrónica:</strong> Provocan oxidación, sulfatación o cortocircuitos.</li>
+              <li data-subrayable="prev-err-grasa"><strong>Echar grasa en exceso:</strong> El sobrante atrapa polvo, forma una pasta abrasiva y eleva la temperatura de rodamientos.</li>
+              <li data-subrayable="prev-err-ruidos"><strong>Pasar por alto ruidos, olores o vibraciones leves:</strong> Un sonido anormal hoy suele ser el aviso temprano de una pieza que fallará pronto.</li>
+            </ul>
+
+            <div class="callout-yellow">
+              <h4>Concepto: Errores a Evitar en el Preventivo</h4>
+              <p>Prácticas inseguras o descuidos —como trabajar energizado, exceder la grasa o ignorar señales leves— que provocan fallas o accidentes.</p>
+            </div>
+
+            <figure class="ejemplo-img" id="img-prev-errores">
+              <div class="img-slot" data-img-slot="prev_errores">
+                <img src="" alt="Errores que se deben evitar en mantenimiento preventivo" class="hidden" />
+              </div>
+              <figcaption><strong>Figura 3.</strong> Errores comunes que se deben evitar en mantenimiento preventivo.</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="card panel-steps" id="tema-prev-pasos">
+          <div class="card-header-line">
+            <span class="step-badge">SECUENCIA ESTÁNDAR</span>
+            <h3>Secuencia Paso a Paso Preventiva</h3>
+          </div>
+          <p class="lead-text" data-subrayable="prev-paso-resumen">
+            Orden lógico desde la observación inicial y el bloqueo de energía hasta la limpieza, ajuste, lubricación y prueba final.
+          </p>
+
+          <div class="callout-yellow" data-subrayable="prev-seguridad-respaldo">
+            <h4>⚠️ Seguridad y respaldo antes de intervenir</h4>
+            <p>Respalda los datos importantes antes de reparar o reinstalar el sistema operativo, ya que una falla de disco o una intervención incorrecta puede provocar pérdida de información. Desconecta la energía eléctrica y descarga la estática antes de manipular piezas internas, y evita abrir fuentes de poder o manipular circuitos energizados.</p>
+          </div>
+
+          <div class="subbloque-tecnico" data-subrayable="prev-herramientas-basicas">
+            <h4>Herramientas básicas recomendadas</h4>
+            <ul class="clean-list">
+              <li>Destornilladores de precisión (Phillips y planos) y un recipiente o bandeja magnética para no perder tornillos.</li>
+              <li>Aire comprimido en lata (usado en ráfagas cortas y en posición vertical), brochas antiestáticas y paños de microfibra.</li>
+              <li>Alcohol isopropílico (preferiblemente al 90% o superior para contactos y pasta térmica) e hisopos o paños sin pelusa.</li>
+              <li>Pasta térmica nueva de buena calidad para cuando sea necesario renovar el contacto del disipador.</li>
+            </ul>
+          </div>
+
+          <ol class="step-list">
+            <li data-subrayable="prev-paso-1">
+              <div class="paso-cabecera">
+                <strong>1. Respaldar información y registrar el estado inicial</strong>
+                <span class="tiempo-tag">10–15 min</span>
+              </div>
+              <p>Copia los archivos críticos a una unidad externa o nube y anota el estado previo del equipo (temperaturas, ruidos, programas o fallos reportados).</p>
+              <p class="verificacion-linea"><strong>Verificación:</strong> Confirma que los archivos respaldados abren sin error en el destino elegido.</p>
+            </li>
+            <li data-subrayable="prev-paso-2">
+              <div class="paso-cabecera">
+                <strong>2. Abrir el chasis y retirar el polvo acumulado</strong>
+                <span class="tiempo-tag">15–20 min</span>
+              </div>
+              <p>Coloca el equipo en una superficie plana y limpia, retira los tornillos de la tapa lateral o inferior y saca los filtros de polvo si el gabinete cuenta con ellos. Sopletea rejillas, disipadores y ventiladores manteniendo una distancia prudente y sujetando suavemente las aspas para evitar que giren en exceso.</p>
+              <p class="verificacion-linea"><strong>Verificación:</strong> Las rejillas de ventilación y aletas del disipador quedan libres de pelusa o capas gruesas de polvo, y las aspas giran sin rozamientos.</p>
+            </li>
+            <li data-subrayable="prev-paso-3">
+              <div class="paso-cabecera">
+                <strong>3. Revisar conexiones y renovar pasta térmica si corresponde</strong>
+                <span class="tiempo-tag">15 min</span>
+              </div>
+              <p>Comprueba que los cables de energía, datos y módulos de memoria estén bien encajados sin forzarlos. Si la pasta térmica está seca, agrietada o el equipo presenta temperaturas elevadas, retira el disipador con cuidado, limpia los restos antiguos con alcohol isopropílico en el procesador y en la base del disipador, aplica una pequeña porción nueva en el centro y vuelve a montar el disipador con presión uniforme.</p>
+              <p class="verificacion-linea"><strong>Verificación:</strong> El disipador queda firme sin holguras y todos los conectores internos están asentados a tope.</p>
+            </li>
+            <li data-subrayable="prev-paso-4">
+              <div class="paso-cabecera">
+                <strong>4. Limpiar carcasas, puertos y periféricos</strong>
+                <span class="tiempo-tag">10 min</span>
+              </div>
+              <p>Limpia el exterior del chasis, teclado y puertos con un paño de microfibra apenas humedecido con alcohol isopropílico o agua sin que gotee, y trata la pantalla únicamente con microfibra suave y húmeda con agua, nunca con limpiavidrios ni líquido directo.</p>
+              <p class="verificacion-linea"><strong>Verificación:</strong> Las superficies quedan limpias, sin pelusas ni humedad visible antes de reconectar la energía.</p>
+            </li>
+            <li data-subrayable="prev-paso-5">
+              <div class="paso-cabecera">
+                <strong>5. Optimizar el software y ejecutar pruebas finales</strong>
+                <span class="tiempo-tag">15–20 min</span>
+              </div>
+              <p>Conecta el equipo, enciéndelo y realiza una limpieza de archivos temporales, desinstala programas que ya no se usan, revisa aplicaciones de inicio, instala actualizaciones del sistema y controladores, y ejecuta un análisis de seguridad.</p>
+              <p class="verificacion-linea"><strong>Verificación:</strong> El equipo inicia con normalidad, el sistema operativo reporta estado saludable y las temperaturas se mantienen estables en reposo y bajo carga ligera.</p>
+            </li>
+          </ol>
+
+          <div class="callout-yellow">
+            <h4>Concepto: Secuencia Paso a Paso Preventiva</h4>
+            <p>Orden lógico desde la observación inicial y el bloqueo de energía hasta la limpieza, ajuste, lubricación y prueba final.</p>
+          </div>
+        </div>
+
+        <!-- VENTAJAS Y DESVENTAJAS PREVENTIVO (SIN IMÁGENES) -->
+        <div class="grid-2">
+          <div class="card panel-verde" id="tema-prev-ventajas">
+            <div class="card-header-line">
+              <span class="badge-verde">BENEFICIOS</span>
+              <h3>Ventajas del Mantenimiento Preventivo</h3>
+            </div>
+            <ul class="clean-list">
+              <li data-subrayable="prev-ven-paradas"><strong>Menos paradas inesperadas:</strong> Reduce el riesgo de que una máquina se detenga en plena jornada.</li>
+              <li data-subrayable="prev-ven-vida"><strong>Mayor vida útil:</strong> Conservar piezas limpias, ajustadas y bien lubricadas evita desgaste acelerado.</li>
+              <li data-subrayable="prev-ven-seguridad"><strong>Mayor seguridad operativa:</strong> Detectar cables dañados, fugas o guardas flojas previene accidentes.</li>
+              <li data-subrayable="prev-ven-costos"><strong>Costos más controlados:</strong> Planificar insumos y revisiones sale más económico que atender emergencias.</li>
+            </ul>
+            <div class="callout-yellow">
+              <h4>Concepto: Ventajas del Preventivo</h4>
+              <p>Beneficios de anticiparse a los daños para mantener la continuidad, la seguridad y el buen estado del equipo.</p>
+            </div>
+          </div>
+
+          <div class="card panel-yellow" id="tema-prev-desventajas">
+            <div class="card-header-line">
+              <span class="badge-yellow">LIMITACIONES</span>
+              <h3>Desventajas del Mantenimiento Preventivo</h3>
+            </div>
+            <ul class="clean-list">
+              <li data-subrayable="prev-des-pausas"><strong>Requiere pausas programadas:</strong> Exige detener el equipo en horarios planificados para intervenirlo.</li>
+              <li data-subrayable="prev-des-recursos"><strong>Consumo constante de recursos:</strong> Implica invertir tiempo, mano de obra, lubricantes y limpieza periódica.</li>
+              <li data-subrayable="prev-des-piezas"><strong>Posible cambio anticipado de piezas:</strong> A veces se sustituye un componente que aún tenía algo de vida útil por programación.</li>
+              <li data-subrayable="prev-des-fallas"><strong>No evita el 100 % de las fallas:</strong> Un golpe, sobrecarga externa o defecto de fábrica igual puede ocurrir.</li>
+            </ul>
+            <div class="callout-yellow">
+              <h4>Concepto: Desventajas del Preventivo</h4>
+              <p>Aspectos a considerar como paradas programadas, uso periódico de recursos y cambios según calendario aunque no haya falla visible.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== GUÍA CORRECTIVO ==================== -->
+      <article id="guide-correctivo" class="guide-panel">
+        <div class="card hero-concept" id="tema-corr-concepto">
+          <div class="card-header-line">
+            <span class="step-badge">CONCEPTO CLAVE</span>
+            <h3>Mantenimiento Correctivo</h3>
+          </div>
+          <p class="lead-text" data-subrayable="corr-concepto">
+            Es la intervención técnica que se ejecuta <strong>DESPUÉS</strong> de que un equipo falla, se detiene o pierde su funcionamiento normal. Su propósito es identificar qué falló y por qué, reparar o sustituir el componente dañado y devolver el equipo a operación segura.
+          </p>
+
+          <div class="callout-yellow">
+            <h4>Concepto: Mantenimiento Correctivo</h4>
+            <p data-subrayable="corr-concepto-resumen">Intervención realizada después de que ocurre una falla para diagnosticar la causa, reparar o cambiar la pieza dañada y restaurar el servicio.</p>
+          </div>
+
+          <figure class="ejemplo-img" id="img-corr-general">
+            <div class="img-slot" data-img-slot="corr_general">
+              <img src="" alt="Ejemplo de mantenimiento correctivo" class="hidden" />
+            </div>
+            <figcaption><strong>Figura 4.</strong> Intervención técnica de mantenimiento correctivo.</figcaption>
+          </figure>
+        </div>
+
+        <div class="grid-2">
+          <div class="card panel-verde" id="tema-corr-herramientas">
+            <div class="card-header-line">
+              <span class="badge-verde">EQUIPAMIENTO</span>
+              <h3>Herramientas para Mantenimiento Correctivo</h3>
+            </div>
+            <ul class="clean-list">
+              <li data-subrayable="corr-herr-diagnostico"><strong>Diagnóstico eléctrico:</strong> Multímetro digital, pinza amperimétrica y detector/probador de tensión para ubicar fallas o aperturas.</li>
+              <li data-subrayable="corr-herr-desarme"><strong>Desarme y extracción:</strong> Extractores de rodamientos o poleas, llaves, dados, alicates (universales, de corte, de punta) y destornilladores.</li>
+              <li data-subrayable="corr-herr-reparacion"><strong>Reparación y conexión:</strong> Cautín y estaño, ponchadora/terminales, cinta aislante de buena calidad y repuestos compatibles.</li>
+              <li data-subrayable="corr-herr-piezas"><strong>Control de piezas:</strong> Bandejas o recipientes rotulados para no extraviar tornillos, arandelas o pasadores.</li>
+            </ul>
+
+            <div class="callout-yellow">
+              <h4>Concepto: Herramientas Correctivas</h4>
+              <p>Instrumentos de medición, extracción y reparación empleados para localizar averías, desmontar piezas y restablecer conexiones.</p>
+            </div>
+
+            <figure class="ejemplo-img" id="img-corr-herramientas">
+              <div class="img-slot" data-img-slot="corr_herramientas">
+                <img src="" alt="Herramientas del mantenimiento correctivo" class="hidden" />
+              </div>
+              <figcaption><strong>Figura 5.</strong> Herramientas utilizadas en mantenimiento correctivo.</figcaption>
+            </figure>
+          </div>
+
+          <div class="card panel-yellow" id="tema-corr-errores">
+            <div class="card-header-line">
+              <span class="badge-yellow">ALERTA CRÍTICA</span>
+              <h3>Errores Críticos que DEBES EVITAR en el Correctivo</h3>
+            </div>
+            <ul class="clean-list">
+              <li data-subrayable="corr-err-puentear"><strong>"Puentear" fusibles, breakers o protecciones:</strong> Un puente de alambre elimina la protección y puede provocar incendios o daños graves.</li>
+              <li data-subrayable="corr-err-azar"><strong>Cambiar piezas al azar sin diagnosticar:</strong> Adivinar hace perder tiempo y repuestos si no se ataca la causa raíz.</li>
+              <li data-subrayable="corr-err-golpear"><strong>Golpear piezas a la fuerza sin extractor:</strong> Los golpes directos pueden partir carcasas, doblar ejes o dañar rodamientos.</li>
+              <li data-subrayable="corr-err-temporal"><strong>Dejar "arreglos temporales" (cinta, amarres, piezas hechizas) sin reportar:</strong> Generan fallas repetidas y accidentes.</li>
+            </ul>
+
+            <div class="callout-yellow">
+              <h4>Concepto: Errores Críticos a Evitar en el Correctivo</h4>
+              <p>Acciones de alto riesgo —como puentear protecciones, improvisar repuestos o golpear sin extractor— que comprometen la seguridad y el equipo.</p>
+            </div>
+
+            <figure class="ejemplo-img" id="img-corr-errores">
+              <div class="img-slot" data-img-slot="corr_errores">
+                <img src="" alt="Errores críticos que se deben evitar en mantenimiento correctivo" class="hidden" />
+              </div>
+              <figcaption><strong>Figura 6.</strong> Errores críticos que se deben evitar en mantenimiento correctivo.</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="card panel-steps" id="tema-corr-pasos">
+          <div class="card-header-line">
+            <span class="step-badge">SECUENCIA ESTÁNDAR</span>
+            <h3>Secuencia Paso a Paso Correctiva</h3>
+          </div>
+          <p class="lead-text" data-subrayable="corr-paso-resumen">
+            Ruta ordenada desde el bloqueo seguro y el diagnóstico de la causa raíz hasta la reparación, el armado y la prueba controlada.
+          </p>
+
+          <div class="callout-yellow" data-subrayable="corr-seguridad-respaldo">
+            <h4>⚠️ Seguridad y respaldo antes de intervenir</h4>
+            <p>Respalda los datos importantes antes de reparar o reinstalar el sistema operativo, ya que una falla de disco o una intervención incorrecta puede provocar pérdida de información. Desconecta la energía eléctrica y descarga la estática antes de manipular piezas internas, y evita abrir fuentes de poder o manipular circuitos energizados.</p>
+          </div>
+
+          <div class="subbloque-tecnico" data-subrayable="corr-herramientas-recursos">
+            <h4>Herramientas y recursos útiles</h4>
+            <ul class="clean-list">
+              <li>Multímetro, destornilladores de precisión, pinzas aisladas, alcohol isopropílico y repuestos compatibles o de prueba (memoria, cable, unidad de almacenamiento o fuente según la falla).</li>
+              <li>Unidad USB booteable con herramientas de diagnóstico o instalador del sistema operativo para aislar fallos de software.</li>
+              <li>Registro de síntomas: códigos de error, pitidos o luces indicadoras, olores a quemado y cambios recientes (actualizaciones, golpes o cortes de luz).</li>
+            </ul>
+          </div>
+
+          <ol class="step-list">
+            <li data-subrayable="corr-paso-1">
+              <div class="paso-cabecera">
+                <strong>1. Levantar el síntoma y aislar hardware vs. software</strong>
+                <span class="tiempo-tag">10–15 min</span>
+              </div>
+              <p>Reproduce el fallo de forma segura y anota el mensaje de error, comportamiento o señal física exacta. Inicia el equipo en modo seguro o desde una unidad externa/USB de diagnóstico para comprobar si el problema persiste fuera del sistema operativo cargado.</p>
+              <p class="verificacion-linea"><strong>Verificación:</strong> Determinas si el fallo ocurre también fuera del entorno normal del sistema operativo (indicio de hardware) o solo dentro de él (indicio de software o controladores).</p>
+            </li>
+            <li data-subrayable="corr-paso-2">
+              <div class="paso-cabecera">
+                <strong>2. Aplicar primero la corrección menos invasiva</strong>
+                <span class="tiempo-tag">15–30 min</span>
+              </div>
+              <p>Si el origen apunta a software o configuración, revierte cambios recientes, restablece o reinstala controladores problemáticos, repara archivos del sistema o restaura el entorno afectado. Si apunta a conexión o contacto físico, desconecta y vuelve a encajar cables, tarjetas o módulos de memoria con el equipo apagado y sin corriente.</p>
+              <p class="verificacion-linea"><strong>Verificación:</strong> El error desaparece o cambia de comportamiento al reiniciar el equipo en condiciones normales.</p>
+            </li>
+            <li data-subrayable="corr-paso-3">
+              <div class="paso-cabecera">
+                <strong>3. Diagnosticar y sustituir el componente defectuoso</strong>
+                <span class="tiempo-tag">20–45 min</span>
+              </div>
+              <p>Si persiste la falla física, prueba el componente sospechoso de forma aislada o con un repuesto compatible (por ejemplo, probar un módulo de memoria a la vez, cambiar un cable o verificar el estado del almacenamiento y la alimentación). Reemplaza la pieza confirmada como defectuosa siguiendo las especificaciones del fabricante.</p>
+              <p class="verificacion-linea"><strong>Verificación:</strong> El equipo arranca y opera sin el síntoma original utilizando el componente corregido o sustituido.</p>
+            </li>
+            <li data-subrayable="corr-paso-4">
+              <div class="paso-cabecera">
+                <strong>4. Ejecutar pruebas de estrés y validar estabilidad</strong>
+                <span class="tiempo-tag">15–30 min</span>
+              </div>
+              <p>Verifica temperaturas, respuesta del sistema, lectura/escritura de almacenamiento y funcionamiento bajo carga moderada o uso real durante varios minutos. Revisa visores de eventos o registros de error para confirmar que no se repitan fallos críticos.</p>
+              <p class="verificacion-linea"><strong>Verificación:</strong> El equipo completa las pruebas sin reinicios inesperados, pantallazos, bloqueos ni picos térmicos fuera de rango.</p>
+            </li>
+            <li data-subrayable="corr-paso-5">
+              <div class="paso-cabecera">
+                <strong>5. Documentar la causa raíz y la solución aplicada</strong>
+                <span class="tiempo-tag">5–10 min</span>
+              </div>
+              <p>Registra qué falló, por qué ocurrió, qué pieza o ajuste se cambió y qué pruebas pasaron, además de cualquier recomendación preventiva para evitar que el fallo regrese.</p>
+              <p class="verificacion-linea"><strong>Verificación:</strong> Queda un registro claro del diagnóstico, el repuesto o cambio aplicado y el estado final operativo del equipo.</p>
+            </li>
+          </ol>
+
+          <div class="nota-apoyo-final" data-subrayable="corr-nota-apoyo">
+            <p>Si notas componentes quemados, pistas dañadas, conectores rotos o un mensaje de error complejo en pantalla, puedes compartir una foto del fallo o del interior del equipo para orientar mejor el diagnóstico. Para apoyarte con referencias visuales, puedes buscar guías específicas como "como diagnosticar fallas de hardware pc" o "reparacion de errores de arranque paso a paso" en plataformas de video.</p>
+          </div>
+
+          <div class="callout-yellow">
+            <h4>Concepto: Secuencia Paso a Paso Correctiva</h4>
+            <p>Ruta ordenada desde el bloqueo seguro y el diagnóstico de la causa raíz hasta la reparación, el armado y la prueba controlada.</p>
+          </div>
+        </div>
+
+        <!-- VENTAJAS Y DESVENTAJAS CORRECTIVO (SIN IMÁGENES) -->
+        <div class="grid-2">
+          <div class="card panel-verde" id="tema-corr-ventajas">
+            <div class="card-header-line">
+              <span class="badge-verde">BENEFICIOS</span>
+              <h3>Ventajas del Mantenimiento Correctivo</h3>
+            </div>
+            <ul class="clean-list">
+              <li data-subrayable="corr-ven-revisiones"><strong>Sin revisiones innecesarias previas:</strong> Solo se interviene cuando el equipo realmente presenta una falla.</li>
+              <li data-subrayable="corr-ven-vida"><strong>Aprovechamiento máximo de piezas:</strong> Permite usar los componentes hasta el fin de su vida útil efectiva.</li>
+              <li data-subrayable="corr-ven-enfoque"><strong>Enfoque directo al problema:</strong> El esfuerzo se concentra en diagnosticar y resolver la avería detectada.</li>
+              <li data-subrayable="corr-ven-sencillos"><strong>Útil en equipos sencillos o de bajo impacto:</strong> Resulta práctico cuando detener el equipo no compromete la operación crítica.</li>
+            </ul>
+            <div class="callout-yellow">
+              <h4>Concepto: Ventajas del Correctivo</h4>
+              <p>Puntos a favor de actuar únicamente ante una falla real, aprovechando al máximo la vida útil de los componentes.</p>
+            </div>
+          </div>
+
+          <div class="card panel-yellow" id="tema-corr-desventajas">
+            <div class="card-header-line">
+              <span class="badge-yellow">LIMITACIONES</span>
+              <h3>Desventajas del Mantenimiento Correctivo</h3>
+            </div>
+            <ul class="clean-list">
+              <li data-subrayable="corr-des-paradas"><strong>Paradas imprevistas:</strong> Detiene el trabajo en momentos no planificados y altera los tiempos de entrega.</li>
+              <li data-subrayable="corr-des-presion"><strong>Mayor urgencia y presión:</strong> Resolver una falla ya ocurrida suele hacerse bajo apuro, aumentando el riesgo de errores.</li>
+              <li data-subrayable="corr-des-costos"><strong>Reparaciones más costosas:</strong> Una falla avanzada puede dañar piezas vecinas o requerir repuestos de urgencia.</li>
+              <li data-subrayable="corr-des-previsibilidad"><strong>Menor previsibilidad:</strong> Es difícil anticipar cuándo ocurrirá la próxima avería ni qué repuestos se necesitarán.</li>
+            </ul>
+            <div class="callout-yellow">
+              <h4>Concepto: Desventajas del Correctivo</h4>
+              <p>Riesgos de esperar a la avería, como paradas sorpresivas, mayor presión al reparar y posibles daños mayores.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <!-- BOTÓN FLOTANTE + RECUADRO DEL ASISTENTE DE LA GUÍA -->
+    <div id="asistente-flotante-wrap" class="asistente-flotante-wrap">
+      <div id="asistente-recuadro" class="asistente-recuadro hidden" role="dialog" aria-label="Asistente de la guía">
+        <div class="asistente-recuadro-top">
+          <p class="asistente-saludo">Hola, en que puedo ayudarte?</p>
+          <button type="button" id="cerrar-asistente-recuadro" class="asistente-x" aria-label="Cerrar asistente">&times;</button>
+        </div>
+        <form id="asistente-flotante-form" class="asistente-flotante-form">
+          <input
+            type="text"
+            id="asistente-flotante-input"
+            placeholder="Escribe tu pregunta aquí..."
+            required
+          />
+          <button type="submit" class="btn-primary btn-sm">Buscar</button>
+        </form>
+      </div>
+
+      <button type="button" id="btn-asistente-flotante" class="btn-flotante-asistente" aria-label="Abrir asistente de la guía">
+        💬 Asistente
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== SECCIÓN 2: ACTIVIDADES EDUCATIVAS (SEPARADA) ==================== -->
+  <section id="sec-actividades" class="section">
+    <header class="guia-topbar">
+      <button type="button" id="btn-flecha-salida-actividades" class="flecha-salida-btn" aria-label="Regresar al inicio" title="Regresar al inicio">
+        ←
+      </button>
+      <span class="escudo-mini-box" aria-label="Escudo del manual">
+        <img id="escudo-actividades" src="https://i.postimg.cc/zDbLWrD0/ce90933d-fed4-4d3f-8966-3ae01fb96d30.webp" alt="Escudo de mantenimiento" />
+      </span>
+      <h2 class="guia-titulo-limpio">Actividades Educativas</h2>
+    </header>
+
+    <main class="container">
+      <div id="vista-selector-minijuego" class="selector-verde-pantalla">
+        <div class="selector-verde-velo"></div>
+        <div class="selector-verde-overlay">
+          <div class="selector-encabezado-vivo">
+            <span class="selector-chip">ZONA PRÁCTICA INTERACTIVA</span>
+            <h3 class="selector-titulo-box">Seleccionar minijuego</h3>
+          </div>
+
+          <div class="selector-mantenimiento-bar">
+            <button type="button" class="act-tab-btn active" data-act-tema="preventivo">Mantenimiento Preventivo</button>
+            <button type="button" class="act-tab-btn" data-act-tema="correctivo">Mantenimiento Correctivo</button>
+          </div>
+
+          <div class="selector-opciones-grid">
+            <button type="button" class="selector-opcion-btn" data-modo-juego="casos">
+              <span class="opcion-texto">Casos en los que aplicarlas el mantenimiento técnico</span>
+              <span class="opcion-flecha">→</span>
+            </button>
+            <button type="button" class="selector-opcion-btn" data-modo-juego="ordenar">
+              <span class="opcion-texto">Ordena paso a paso</span>
+              <span class="opcion-flecha">→</span>
+            </button>
+            <button type="button" class="selector-opcion-btn" data-modo-juego="laser">
+              <span class="opcion-texto">Dispara a la respuesta correcta</span>
+              <span class="opcion-flecha">→</span>
+            </button>
+            <button type="button" class="selector-opcion-btn" data-modo-juego="carrito">
+              <span class="opcion-texto">Dirigirte hacia la respuesta correcta</span>
+              <span class="opcion-flecha">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="vista-minijuego-activo" class="hidden">
+        <div class="card">
+          <div class="act-toolbar">
+            <button type="button" id="btn-volver-selector" class="btn-mini">← Seleccionar minijuego</button>
+            <span id="etiqueta-mantenimiento-juego" class="pill pill-verde">Mantenimiento Preventivo</span>
+            <button type="button" id="btn-reiniciar-juego" class="btn-secondary">Reiniciar / Mezclar</button>
+          </div>
+        </div>
+
+        <div id="panel-juego-ordenar" class="card panel-verde hidden">
+          <div class="card-header-line">
+            <span class="badge-verde">SECUENCIA LÓGICA</span>
+            <h4 id="titulo-ordenar">Ordena paso a paso</h4>
+          </div>
+          <p class="lead-text" id="desc-ordenar"></p>
+
+          <div id="lista-ordenar" class="puzzle-list"></div>
+
+          <div class="game-actions">
+            <button type="button" id="btn-verificar-orden" class="btn-primary">Verificar Orden</button>
+            <button type="button" id="btn-mezclar-orden" class="btn-secondary">Mezclar Pasos</button>
+          </div>
+
+          <div id="feedback-orden" class="feedback-box hidden"></div>
+        </div>
+
+        <div id="panel-juego-casos" class="hidden">
+          <div class="caso-reto-panel">
+            <div class="caso-reto-header">
+              <div class="caso-reto-meta">
+                <span class="caso-tipo" id="caso-tipo"></span>
+                <span class="caso-puntaje" id="caso-puntaje">Aciertos: 0</span>
+              </div>
+              <span class="caso-reto-contador" id="caso-progreso">Reto 1 / 5</span>
+            </div>
+
+            <h3 id="caso-pregunta" class="caso-pregunta"></h3>
+            <p id="caso-escenario" class="caso-escenario"></p>
+
+            <div id="carriles-grid" class="opciones-reto-lista"></div>
+
+            <!-- Pista de 3 carreteras en movimiento con carrito al centro -->
+            <div class="pista-carrito-escena hidden" id="pista-carrito-escena">
+              <p class="pista-instruccion-teclado">
+                Usa las flechas del teclado <strong>← →</strong> (o <strong>↑ ↓</strong>) para dirigir el carrito hacia la carretera con la respuesta correcta y presiona <strong>Enter</strong> o haz clic en el cuadrito.
+              </p>
+
+              <div class="carreteras-triple-grid" id="carreteras-triple-grid"></div>
+
+              <div class="zona-centro-carrito">
+                <div class="carrito-central-box" id="carrito-central-box">
+                  <span class="carrito-central-icono" id="carrito-unidad">🚗</span>
+                  <span class="carrito-central-etiqueta" id="carrito-etiqueta">Carretera 1</span>
+                </div>
+              </div>
+
+              <div class="controles-teclado-apoyo">
+                <button type="button" id="btn-carril-izq" class="btn-mini">← Izquierda</button>
+                <button type="button" id="btn-carril-der" class="btn-mini">Derecha →</button>
+                <button type="button" id="btn-confirmar-carrito" class="btn-primary btn-sm">Llegar a esta carretera</button>
+              </div>
+            </div>
+
+            <!-- Arena de disparo láser -->
+            <div class="arena-visual hidden" id="arena-visual">
+              <div class="arena-controles">
+                <button type="button" id="btn-disparar-laser" class="btn-laser">⚡ Disparar Rayo Láser</button>
+              </div>
+              <div class="rayo-laser hidden" id="rayo-laser"></div>
+            </div>
+
+            <div id="feedback-caso" class="feedback-box hidden"></div>
+
+            <div class="game-actions">
+              <button type="button" id="btn-siguiente-caso" class="btn-primary hidden">Siguiente Reto →</button>
+            </div>
+          </div>
+
+          <div id="resumen-casos" class="resultado-box hidden"></div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- Visor ampliado al hacer clic en cualquier imagen de ejemplo -->
+  <div id="visor-imagen" class="visor-modal hidden" role="dialog" aria-modal="true" aria-label="Vista ampliada de imagen">
+    <div class="visor-contenido">
+      <button type="button" id="cerrar-visor" class="visor-cerrar" aria-label="Cerrar imagen">&times;</button>
+      <img id="visor-img" src="" alt="" />
+      <p id="visor-caption" class="visor-caption"></p>
+    </div>
+  </div>
+
+  <script>
+    // ==================== ENLACES DE IMÁGENES ====================
+    const FONDO_INICIO_URL = "https://i.postimg.cc/250Y9VGb/f0123d80-4fc3-4256-b253-e2dcd39a8e2e.webp";
+    const ESCUDO_URL = "https://i.postimg.cc/zDbLWrD0/ce90933d-fed4-4d3f-8966-3ae01fb96d30.webp";
+    const FONDO_SELECTOR_URL = "";
+
+    const IMAGENES_EJEMPLO = {
+      prev_general: "https://i.postimg.cc/BnNMX4vT/Gemini-Generated-Image-y0cvz2y0cvz2y0cv.jpg",
+      prev_herramientas: "https://i.postimg.cc/KvBWc6LQ/Gemini-Generated-Image-uv4cw3uv4cw3uv4c.jpg",
+      prev_errores: "https://i.postimg.cc/BnZCWkCY/Gemini-Generated-Image-tjagk2tjagk2tjag.jpg",
+      corr_general: "https://i.postimg.cc/Pq29s1ZN/Gemini-Generated-Image-pntpvfpntpvfpntp.jpg",
+      corr_herramientas: "https://i.postimg.cc/qMHTGXGR/Gemini-Generated-Image-b1rybgb1rybgb1ry.jpg",
+      corr_errores: "https://i.postimg.cc/XYNt22G2/Gemini-Generated-Image-o5709ao5709ao570.jpg"
+    };
+
+    function configurarEstilosVisuales() {
+      const secInicio = document.getElementById("sec-inicio");
+      if (secInicio && FONDO_INICIO_URL) {
+        secInicio.style.backgroundImage = `url('${FONDO_INICIO_URL}')`;
+      }
+
+      const escudoGuia = document.getElementById("escudo-guia");
+      if (escudoGuia && ESCUDO_URL) {
+        escudoGuia.src = ESCUDO_URL;
+      }
+
+      const escudoActividades = document.getElementById("escudo-actividades");
+      if (escudoActividades && ESCUDO_URL) {
+        escudoActividades.src = ESCUDO_URL;
+      }
+
+      const selectorPantalla = document.getElementById("vista-selector-minijuego");
+      if (selectorPantalla && FONDO_SELECTOR_URL && FONDO_SELECTOR_URL.trim() !== "") {
+        selectorPantalla.style.backgroundImage = `url('${FONDO_SELECTOR_URL.trim()}')`;
+      }
+    }
+
+    function cargarImagenesEjemplo() {
+      document.querySelectorAll(".img-slot[data-img-slot]").forEach((slot) => {
+        const key = slot.dataset.imgSlot;
+        const url = IMAGENES_EJEMPLO[key];
+        const img = slot.querySelector("img");
+
+        if (url && url.trim() !== "") {
+          img.src = url.trim();
+          img.classList.remove("hidden");
+        }
+      });
+    }
+
+    // ==================== RESPUESTAS SUBRAYABLES EN LA GUÍA ====================
+    const RESPUESTAS_GUIA = [
+      {
+        subrayableId: "prev-concepto",
+        guideTab: "preventivo",
+        keywords: ["preventivo", "que es", "concepto", "definicion", "antes", "programado", "calendario", "vida util"],
+        etiqueta: "Concepto de Mantenimiento Preventivo"
+      },
+      {
+        subrayableId: "prev-herr-limpieza",
+        guideTab: "preventivo",
+        keywords: ["limpiar", "limpieza", "sopladora", "aire", "brocha", "alcohol", "isopropilico", "placas", "contactos", "preventivo"],
+        etiqueta: "Limpieza en Mantenimiento Preventivo"
+      },
+      {
+        subrayableId: "prev-herr-ajuste",
+        guideTab: "preventivo",
+        keywords: ["lubricar", "lubricacion", "grasa", "aceite", "llaves", "destornilladores", "ajustar", "preventivo"],
+        etiqueta: "Ajuste y lubricación en Preventivo"
+      },
+      {
+        subrayableId: "prev-herr-medicion",
+        guideTab: "preventivo",
+        keywords: ["herramientas", "multimetro", "termometro", "infrarrojo", "medir", "temperatura", "voltaje", "preventivo"],
+        etiqueta: "Herramientas de medición y control en Preventivo"
+      },
+      {
+        subrayableId: "prev-err-encendido",
+        guideTab: "preventivo",
+        keywords: ["encendido", "energizado", "corriente", "descarga", "atrapamiento", "error", "errores", "evitar", "preventivo"],
+        etiqueta: "Riesgo de intervenir con el equipo encendido"
+      },
+      {
+        subrayableId: "prev-err-grasa",
+        guideTab: "preventivo",
+        keywords: ["exceso", "grasa", "rodamientos", "pasta", "temperatura", "preventivo"],
+        etiqueta: "Error por exceso de grasa en rodamientos"
+      },
+      {
+        subrayableId: "prev-seguridad-respaldo",
+        guideTab: "preventivo",
+        keywords: ["seguridad", "respaldo", "respalda", "archivos", "estatica", "fuente de poder", "corriente", "preventivo"],
+        etiqueta: "Seguridad y respaldo antes de intervenir (Preventivo)"
+      },
+      {
+        subrayableId: "prev-herramientas-basicas",
+        guideTab: "preventivo",
+        keywords: ["herramientas basicas", "pasta termica", "aire comprimido", "microfibra", "hisopos", "destornilladores", "preventivo"],
+        etiqueta: "Herramientas básicas recomendadas (Preventivo)"
+      },
+      {
+        subrayableId: "prev-paso-1",
+        guideTab: "preventivo",
+        keywords: ["respaldar informacion", "estado inicial", "paso 1", "temperaturas", "ruidos", "preventivo"],
+        etiqueta: "Paso 1 Preventivo: Respaldar información y registrar estado inicial"
+      },
+      {
+        subrayableId: "prev-paso-2",
+        guideTab: "preventivo",
+        keywords: ["abrir el chasis", "polvo", "filtros", "aspas", "disipadores", "paso 2", "preventivo"],
+        etiqueta: "Paso 2 Preventivo: Abrir el chasis y retirar polvo acumulado"
+      },
+      {
+        subrayableId: "prev-paso-3",
+        guideTab: "preventivo",
+        keywords: ["conexiones", "renovar pasta termica", "procesador", "disipador", "paso 3", "preventivo"],
+        etiqueta: "Paso 3 Preventivo: Revisar conexiones y renovar pasta térmica"
+      },
+      {
+        subrayableId: "prev-paso-4",
+        guideTab: "preventivo",
+        keywords: ["carcasas", "puertos", "perifericos", "pantalla", "teclado", "paso 4", "preventivo"],
+        etiqueta: "Paso 4 Preventivo: Limpiar carcasas, puertos y periféricos"
+      },
+      {
+        subrayableId: "prev-paso-5",
+        guideTab: "preventivo",
+        keywords: ["optimizar el software", "archivos temporales", "controladores", "actualizaciones", "pruebas finales", "paso 5", "preventivo"],
+        etiqueta: "Paso 5 Preventivo: Optimizar el software y ejecutar pruebas finales"
+      },
+      {
+        subrayableId: "prev-ven-paradas",
+        guideTab: "preventivo",
+        keywords: ["ventaja", "ventajas", "beneficio", "paradas", "inesperadas", "imprevistas", "preventivo"],
+        etiqueta: "Ventaja: Menos paradas inesperadas"
+      },
+      {
+        subrayableId: "prev-des-pausas",
+        guideTab: "preventivo",
+        keywords: ["desventaja", "desventajas", "limitacion", "pausas", "programadas", "recursos", "preventivo"],
+        etiqueta: "Desventaja: Pausas programadas y recursos"
+      },
+      {
+        subrayableId: "corr-concepto",
+        guideTab: "correctivo",
+        keywords: ["correctivo", "que es", "concepto", "definicion", "despues", "falla", "averia", "detiene", "causa raiz"],
+        etiqueta: "Concepto de Mantenimiento Correctivo"
+      },
+      {
+        subrayableId: "corr-herr-diagnostico",
+        guideTab: "correctivo",
+        keywords: ["herramientas", "correctivo", "diagnostico", "pinza", "amperimetrica", "tension", "multimetro"],
+        etiqueta: "Herramientas de diagnóstico en Correctivo"
+      },
+      {
+        subrayableId: "corr-herr-desarme",
+        guideTab: "correctivo",
+        keywords: ["extractor", "poleas", "rodamientos", "desarmar", "desmontar", "alicates", "correctivo"],
+        etiqueta: "Herramientas de desarme y extracción"
+      },
+      {
+        subrayableId: "corr-herr-reparacion",
+        guideTab: "correctivo",
+        keywords: ["cautin", "estano", "soldar", "cinta", "aislante", "repuesto", "reparar", "correctivo"],
+        etiqueta: "Herramientas de reparación y conexión"
+      },
+      {
+        subrayableId: "corr-herr-piezas",
+        guideTab: "correctivo",
+        keywords: ["piezas", "tornillos", "bandejas", "recipientes", "correctivo"],
+        etiqueta: "Control de piezas en Correctivo"
+      },
+      {
+        subrayableId: "corr-err-puentear",
+        guideTab: "correctivo",
+        keywords: ["puentear", "fusible", "fusibles", "breaker", "alambre", "incendio", "error", "errores", "correctivo"],
+        etiqueta: "Error crítico: No puentear fusibles ni protecciones"
+      },
+      {
+        subrayableId: "corr-err-golpear",
+        guideTab: "correctivo",
+        keywords: ["golpear", "martillo", "fuerza", "extractor", "ejes", "correctivo"],
+        etiqueta: "Error crítico: No golpear piezas sin extractor"
+      },
+      {
+        subrayableId: "corr-err-azar",
+        guideTab: "correctivo",
+        keywords: ["azar", "adivinar", "diagnosticar", "causa", "correctivo"],
+        etiqueta: "Error crítico: No cambiar piezas al azar sin diagnosticar"
+      },
+      {
+        subrayableId: "corr-seguridad-respaldo",
+        guideTab: "correctivo",
+        keywords: ["seguridad y respaldo", "respalda", "estatica", "fuente de poder", "correctivo"],
+        etiqueta: "Seguridad y respaldo antes de intervenir (Correctivo)"
+      },
+      {
+        subrayableId: "corr-herramientas-recursos",
+        guideTab: "correctivo",
+        keywords: ["usb booteable", "sintomas", "pitidos", "luces", "pinzas aisladas", "recursos utiles", "correctivo"],
+        etiqueta: "Herramientas y recursos útiles (Correctivo)"
+      },
+      {
+        subrayableId: "corr-paso-1",
+        guideTab: "correctivo",
+        keywords: ["sintoma", "aislar hardware", "software", "modo seguro", "paso 1", "correctivo"],
+        etiqueta: "Paso 1 Correctivo: Levantar síntoma y aislar hardware vs. software"
+      },
+      {
+        subrayableId: "corr-paso-2",
+        guideTab: "correctivo",
+        keywords: ["menos invasiva", "controladores", "encajar", "memoria", "paso 2", "correctivo"],
+        etiqueta: "Paso 2 Correctivo: Aplicar corrección menos invasiva"
+      },
+      {
+        subrayableId: "corr-paso-3",
+        guideTab: "correctivo",
+        keywords: ["sustituir", "componente defectuoso", "repuesto", "almacenamiento", "paso 3", "correctivo"],
+        etiqueta: "Paso 3 Correctivo: Diagnosticar y sustituir componente defectuoso"
+      },
+      {
+        subrayableId: "corr-paso-4",
+        guideTab: "correctivo",
+        keywords: ["pruebas de estres", "estabilidad", "pantallazos", "visor de eventos", "paso 4", "correctivo"],
+        etiqueta: "Paso 4 Correctivo: Ejecutar pruebas de estrés y validar estabilidad"
+      },
+      {
+        subrayableId: "corr-paso-5",
+        guideTab: "correctivo",
+        keywords: ["documentar", "causa raiz", "solucion aplicada", "registro", "paso 5", "correctivo"],
+        etiqueta: "Paso 5 Correctivo: Documentar causa raíz y solución aplicada"
+      },
+      {
+        subrayableId: "corr-ven-revisiones",
+        guideTab: "correctivo",
+        keywords: ["ventaja", "ventajas", "beneficio", "revisiones", "vida util", "correctivo"],
+        etiqueta: "Ventaja del Mantenimiento Correctivo"
+      },
+      {
+        subrayableId: "corr-des-paradas",
+        guideTab: "correctivo",
+        keywords: ["desventaja", "desventajas", "limitacion", "imprevistas", "urgencia", "presion", "costosas", "correctivo"],
+        etiqueta: "Desventaja del Mantenimiento Correctivo"
+      }
+    ];
+
+    const FRASES_MOTIVADORAS = [
+      "¡Excelente recorrido! Demostraste seguridad y criterio técnico.",
+      "¡Muy bien hecho! Tu lógica preventiva o correctiva va por buen camino.",
+      "¡Gran decisión! Cada buena elección fortalece tu dominio técnico.",
+      "¡Qué buen avance! Estás aplicando lo aprendido con mucha precisión.",
+      "¡Excelente! Llegaste a la ruta correcta como un verdadero técnico."
+    ];
+
+    // ==================== BANCO DE ACTIVIDADES ====================
+    const ACTIVIDADES_DATA = {
+      preventivo: {
+        ordenarDesc: "Acomoda estos 5 pasos de arriba hacia abajo según el orden lógico que leíste en la guía de mantenimiento preventivo:",
+        ordenCorrecto: [
+          "Guardar una copia de los archivos importantes y anotar cómo trabaja el equipo antes de abrirlo.",
+          "Destapar el gabinete y expulsar la suciedad acumulada de ventiladores, rejillas y disipadores.",
+          "Comprobar que el cableado interno esté firme y cambiar la pasta térmica si ya está reseca.",
+          "Asear la parte externa del gabinete, el teclado, los conectores y la pantalla con microfibra.",
+          "Encender el equipo, depurar programas o archivos innecesarios, actualizar y revisar temperaturas."
+        ],
+        casos: [
+          {
+            tipo: "¿Qué harías si...?",
+            pregunta: "Polvo acumulado y olor tibio antes del turno",
+            escenario: "Antes de arrancar la jornada notas polvo en las rejillas de ventilación y un leve calor en la carcasa. ¿Cómo actúas?",
+            opciones: [
+              "Apago el equipo, corto energía con bloqueo LOTO y limpio rejillas y ventiladores con aire y brocha.",
+              "Subo la velocidad del equipo para que se enfríe más rápido.",
+              "Rocío agua directa sobre el tablero para bajar la temperatura."
+            ],
+            correcta: 0,
+            explicacion: "Primero se detiene y bloquea con seguridad, luego se retira el polvo que impide disipar el calor."
+          },
+          {
+            tipo: "¿Con qué herramientas harías...?",
+            pregunta: "Limpieza de placas y contactos electrónicos",
+            escenario: "Durante una revisión preventiva necesitas limpiar contactos y zonas sensibles sin dañar los componentes.",
+            opciones: [
+              "Cepillo de acero y agua de la llave.",
+              "Brocha antiestática de cerdas suaves y alcohol isopropílico.",
+              "Martillo y grasa espesa para rodamientos."
+            ],
+            correcta: 1,
+            explicacion: "La brocha antiestática y el alcohol isopropílico limpian sin generar estática ni corrosión."
+          },
+          {
+            tipo: "¿Qué cosas se deben tener en cuenta cuando...?",
+            pregunta: "Aplicar grasa en rodamientos preventivos",
+            escenario: "Vas a lubricar un rodamiento siguiendo el plan de mantenimiento preventivo. ¿Qué debes cuidar?",
+            opciones: [
+              "Aplicar exceso de grasa para que cubra todo el exterior.",
+              "Respetar la cantidad y el punto indicado por el fabricante para no atrapar polvo ni elevar la temperatura.",
+              "No limpiar el polvo previo para que la grasa lo absorba."
+            ],
+            correcta: 1,
+            explicacion: "El exceso de grasa retiene polvo abrasivo y aumenta la temperatura de trabajo."
+          },
+          {
+            tipo: "¿Qué harías si...?",
+            pregunta: "Vibración o chirrido leve en marcha",
+            escenario: "Al inspeccionar el equipo funcionando escuchas una vibración o chirrido inusual que antes no estaba.",
+            opciones: [
+              "Ignorarlo mientras el equipo siga encendiendo.",
+              "Registrar la anomalía, detener de forma segura y revisar ajuste, alineación o desgaste.",
+              "Quitar las guardas de protección para observar mientras gira."
+            ],
+            correcta: 1,
+            explicacion: "Detectar señales leves a tiempo evita averías mayores y paradas imprevistas."
+          },
+          {
+            tipo: "¿Con qué herramientas harías...?",
+            pregunta: "Detección rápida de puntos calientes",
+            escenario: "Quieres comprobar si algún punto del equipo presenta calentamiento anormal sin tocar piezas calientes.",
+            opciones: [
+              "Termómetro infrarrojo.",
+              "Cautín y estaño.",
+              "Extractor de poleas."
+            ],
+            correcta: 0,
+            explicacion: "El termómetro infrarrojo permite medir temperatura a distancia de forma segura."
+          },
+          {
+            tipo: "¿Qué cosas se deben tener en cuenta cuando...?",
+            pregunta: "Cierre de rutina antes de energizar",
+            escenario: "Terminaste la limpieza y lubricación preventiva y estás por devolver el equipo a operación.",
+            opciones: [
+              "Dejar llaves o trapos dentro para recordar dónde estaban.",
+              "Retirar herramientas, confirmar que el bloqueo esté liberado y verificar parámetros normales.",
+              "Saltarse la prueba de arranque."
+            ],
+            correcta: 1,
+            explicacion: "El área debe estar libre de herramientas y el bloqueo retirado antes de energizar."
+          },
+          {
+            tipo: "¿Qué harías si...?",
+            pregunta: "Cable con aislamiento desgastado",
+            escenario: "En una revisión preventiva descubres un cable con el aislamiento gastado cerca de una zona de paso.",
+            opciones: [
+              "Dejarlo así si todavía transmite energía.",
+              "Mantener bloqueada la energía y gestionar su reemplazo o corrección segura.",
+              "Cubrirlo solo con grasa lubricante."
+            ],
+            correcta: 1,
+            explicacion: "Un cable dañado es un riesgo eléctrico y debe corregirse antes de operar con normalidad."
+          },
+          {
+            tipo: "¿Con qué herramientas harías...?",
+            pregunta: "Comprobación de voltaje y continuidad",
+            escenario: "Necesitas verificar voltaje y continuidad en bornes o conexiones durante el mantenimiento preventivo.",
+            opciones: [
+              "Multímetro digital.",
+              "Aceitera manual.",
+              "Pinza de extracción."
+            ],
+            correcta: 0,
+            explicacion: "El multímetro digital es el instrumento indicado para comprobar voltaje y continuidad."
+          },
+          {
+            tipo: "¿Qué cosas se deben tener en cuenta cuando...?",
+            pregunta: "Planificación del mantenimiento preventivo",
+            escenario: "Estás organizando el cronograma de mantenimiento preventivo del área técnica.",
+            opciones: [
+              "Programarlo según calendario o horas de uso antes de que ocurra la falla.",
+              "Esperar a que el equipo se detenga por completo.",
+              "Usar cualquier solvente doméstico disponible."
+            ],
+            correcta: 0,
+            explicacion: "El mantenimiento preventivo se programa antes de la falla para mantener la continuidad."
+          },
+          {
+            tipo: "¿Qué harías si...?",
+            pregunta: "Intento de limpieza con equipo encendido",
+            escenario: "Un compañero comienza a limpiar el interior de un equipo mientras sigue conectado y encendido.",
+            opciones: [
+              "Detener la maniobra, recordar el corte de energía y aplicar bloqueo LOTO.",
+              "Ayudarle a pasar el trapo más rápido.",
+              "Retirar las protecciones laterales."
+            ],
+            correcta: 0,
+            explicacion: "Intervenir con energía activa expone a atrapamientos y descargas eléctricas."
+          }
+        ]
+      },
+      correctivo: {
+        ordenarDesc: "Acomoda estos 5 pasos de arriba hacia abajo según el orden lógico que leíste en la guía de mantenimiento correctivo:",
+        ordenCorrecto: [
+          "Observar qué ocurre exactamente y probar desde modo seguro o un USB para saber si el daño es físico o de programas.",
+          "Intentar primero una solución sencilla como deshacer cambios recientes, reinstalar drivers o reacomodar cables y memorias.",
+          "Probar por separado la pieza sospechosa y cambiar únicamente el componente que se confirme dañado.",
+          "Exigir al equipo con trabajo continuo para confirmar que no se reinicie, se congele ni se recaliente.",
+          "Anotar qué falló, cuál fue el origen del problema, qué se reparó y dejar recomendaciones para evitar que vuelva a pasar."
+        ],
+        casos: [
+          {
+            tipo: "¿Qué harías si...?",
+            pregunta: "Fusible quemado sin repuesto inmediato",
+            escenario: "Se quema un fusible de protección y no tienes el repuesto del valor exacto en ese momento. ¿Qué haces?",
+            opciones: [
+              "Hacer un puente con un alambre grueso para que arranque de inmediato.",
+              "No puentear la protección; aislar y gestionar el fusible del valor correcto.",
+              "Forzar el cierre del interruptor varias veces."
+            ],
+            correcta: 1,
+            explicacion: "Puentear fusibles anula la protección del circuito y puede provocar incendios o daños graves."
+          },
+          {
+            tipo: "¿Con qué herramientas harías...?",
+            pregunta: "Diagnóstico eléctrico ante una avería",
+            escenario: "El equipo se detuvo y necesitas medir tensión, continuidad o corriente para ubicar la falla.",
+            opciones: [
+              "Multímetro digital y pinza amperimétrica.",
+              "Brocha antiestática y grasa.",
+              "Cinta métrica y trapo seco."
+            ],
+            correcta: 0,
+            explicacion: "El multímetro y la pinza amperimétrica permiten ubicar aperturas, cortos o consumos anómalos."
+          },
+          {
+            tipo: "¿Qué cosas se deben tener en cuenta cuando...?",
+            pregunta: "Cambio de un componente dañado",
+            escenario: "Vas a sustituir una pieza quemada o rota durante un mantenimiento correctivo. ¿Qué es clave?",
+            opciones: [
+              "Identificar también la causa raíz para que la pieza nueva no vuelva a fallar.",
+              "Cambiar piezas al azar sin revisar síntomas ni mediciones.",
+              "Dejar el empalme sin aislar."
+            ],
+            correcta: 0,
+            explicacion: "Si no se corrige la causa raíz, la falla tiende a repetirse sobre el repuesto nuevo."
+          },
+          {
+            tipo: "¿Qué harías si...?",
+            pregunta: "Rodamiento o polea ajustada al eje",
+            escenario: "Debes retirar un rodamiento o polea que está muy ajustada al eje durante la reparación.",
+            opciones: [
+              "Golpearlo directamente con un martillo pesado.",
+              "Usar un extractor mecánico adecuado para desmontar sin dañar el eje ni la carcasa.",
+              "Hacer palanca con un destornillador fino."
+            ],
+            correcta: 1,
+            explicacion: "El extractor aplica fuerza controlada sin fracturar carcasas ni deformar ejes."
+          },
+          {
+            tipo: "¿Con qué herramientas harías...?",
+            pregunta: "Unión de conexión suelta en placa o cable",
+            escenario: "Encontraste una soldadura o unión suelta y debes restablecer el contacto de forma segura.",
+            opciones: [
+              "Cautín, estaño y cinta aislante o termocontraíble adecuada.",
+              "Extractor de poleas y aceite de motor.",
+              "Termómetro infrarrojo y brocha."
+            ],
+            correcta: 0,
+            explicacion: "El cautín y el estaño permiten restablecer la unión y aislarla correctamente."
+          },
+          {
+            tipo: "¿Qué cosas se deben tener en cuenta cuando...?",
+            pregunta: "Desmontaje de tapas y tornillería",
+            escenario: "Estás desmontando varias piezas y tornillos para acceder a la zona averiada.",
+            opciones: [
+              "Guardar tornillos y piezas en un recipiente rotulado para no extraviarlos.",
+              "Dejarlos sueltos cerca de zonas de paso o partes móviles.",
+              "Desechar tornillos que parezcan buenos."
+            ],
+            correcta: 0,
+            explicacion: "Organizar las piezas evita pérdidas y facilita un armado completo y seguro."
+          },
+          {
+            tipo: "¿Qué harías si...?",
+            pregunta: "Objeto o herramienta cerca del mecanismo al cerrar",
+            escenario: "Antes de cerrar el equipo notas que quedó un tornillo o herramienta cerca del mecanismo.",
+            opciones: [
+              "Encender el equipo para ver si sale solo.",
+              "Retirar cualquier objeto extraño y verificar el armado antes de energizar.",
+              "Omitir la prueba final."
+            ],
+            correcta: 1,
+            explicacion: "Un objeto suelto puede trabar mecanismos o provocar un cortocircuito al arrancar."
+          },
+          {
+            tipo: "¿Con qué herramientas harías...?",
+            pregunta: "Corte o sujeción precisa de cables",
+            escenario: "Necesitas sujetar o cortar conductores con limpieza durante la intervención correctiva.",
+            opciones: [
+              "Alicates adecuados (de corte, punta o universales).",
+              "Grasera manual.",
+              "Sopladora de aire."
+            ],
+            correcta: 0,
+            explicacion: "Los alicates ofrecen sujeción firme y corte limpio sin dañar conductores cercanos."
+          },
+          {
+            tipo: "¿Qué cosas se deben tener en cuenta cuando...?",
+            pregunta: "Soluciones provisionales tras una falla",
+            escenario: "Se aplicó una solución temporal para salir del apuro durante una avería.",
+            opciones: [
+              "No dejar arreglos improvisados sin reportar ni planificar la solución definitiva.",
+              "Tratar la cinta o amarre temporal como reparación permanente.",
+              "Ocultar el reporte de la falla."
+            ],
+            correcta: 0,
+            explicacion: "Los arreglos temporales sin seguimiento generan fallas repetidas y riesgos de seguridad."
+          },
+          {
+            tipo: "¿Qué harías si...?",
+            pregunta: "La falla reaparece tras cambiar una pieza",
+            escenario: "El equipo arranca, pero al poco rato vuelve a presentar el mismo fallo que se intentó corregir.",
+            opciones: [
+              "Detener con seguridad, repetir el diagnóstico y revisar circuitos o piezas asociadas.",
+              "Insistir encendiéndolo repetidas veces.",
+              "Anular los dispositivos de seguridad."
+            ],
+            correcta: 0,
+            explicacion: "Si la falla persiste, se requiere revisar el diagnóstico y otros elementos vinculados."
+          }
+        ]
+      }
+    };
+
+    // ==================== NAVEGACIÓN ENTRE PORTADA Y SECCIONES SEPARADAS ====================
+    const portada = document.getElementById("sec-inicio");
+    const secGuia = document.getElementById("sec-guia");
+    const secActividades = document.getElementById("sec-actividades");
+
+    const btnIrGuiaPortada = document.getElementById("btn-ir-guia-portada");
+    const btnIrActividadesPortada = document.getElementById("btn-ir-actividades-portada");
+    const btnFlechaSalidaGuia = document.getElementById("btn-flecha-salida-guia");
+    const btnFlechaSalidaActividades = document.getElementById("btn-flecha-salida-actividades");
+
+    function mostrarPortada() {
+      portada.classList.add("active");
+      secGuia.classList.remove("active");
+      secActividades.classList.remove("active");
+      cerrarRecuadroAsistente();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function abrirSeccionGuia() {
+      portada.classList.remove("active");
+      secActividades.classList.remove("active");
+      secGuia.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function abrirSeccionActividades() {
+      portada.classList.remove("active");
+      secGuia.classList.remove("active");
+      secActividades.classList.add("active");
+      cerrarRecuadroAsistente();
+      abrirPantallaSelectorMinijuego();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    btnIrGuiaPortada.addEventListener("click", abrirSeccionGuia);
+    btnIrActividadesPortada.addEventListener("click", abrirSeccionActividades);
+    btnFlechaSalidaGuia.addEventListener("click", mostrarPortada);
+    btnFlechaSalidaActividades.addEventListener("click", mostrarPortada);
+
+    // ==================== SUBPESTAÑAS DE LA GUÍA ====================
+    const subtabButtons = document.querySelectorAll(".subtab-btn");
+    const guidePanels = document.querySelectorAll(".guide-panel");
+
+    function irAGuia(tipo) {
+      subtabButtons.forEach((b) => b.classList.toggle("active", b.dataset.guide === tipo));
+      guidePanels.forEach((p) => p.classList.toggle("active", p.id === `guide-${tipo}`));
+    }
+
+    subtabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => irAGuia(btn.dataset.guide));
+    });
+
+ // ==================== ASISTENTE FLOTANTE + SUBRAYADO EN LA GUÍA ====================
+    const btnAsistenteFlotante = document.getElementById("btn-asistente-flotante");
+    const asistenteRecuadro = document.getElementById("asistente-recuadro");
+    const cerrarAsistenteRecuadro = document.getElementById("cerrar-asistente-recuadro");
+    const asistenteFlotanteForm = document.getElementById("asistente-flotante-form");
+    const asistenteFlotanteInput = document.getElementById("asistente-flotante-input");
+    const avisoBusqueda = document.getElementById("aviso-busqueda");
+    const avisoBusquedaTexto = document.getElementById("aviso-busqueda-texto");
+    const btnLimpiarSubrayado = document.getElementById("btn-limpiar-subrayado");
+
+    function abrirRecuadroAsistente() {
+      asistenteRecuadro.classList.remove("hidden");
+      asistenteFlotanteInput.focus();
+    }
+
+    function cerrarRecuadroAsistente() {
+      asistenteRecuadro.classList.add("hidden");
+    }
+
+    function limpiarSubrayados() {
+      document.querySelectorAll(".respuesta-subrayada").forEach((el) => {
+        el.classList.remove("respuesta-subrayada");
+      });
+      avisoBusqueda.classList.add("hidden");
+      avisoBusquedaTexto.textContent = "";
+    }
+
+    btnAsistenteFlotante.addEventListener("click", () => {
+      if (asistenteRecuadro.classList.contains("hidden")) {
+        abrirRecuadroAsistente();
+      } else {
+        cerrarRecuadroAsistente();
+      }
+    });
+
+    cerrarAsistenteRecuadro.addEventListener("click", cerrarRecuadroAsistente);
+    btnLimpiarSubrayado.addEventListener("click", limpiarSubrayados);
+
+    function normalizar(texto) {
+      return texto
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .replace(/[^a-z0-9\s]/g, " ");
+    }
+
+    asistenteFlotanteForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const preguntaTexto = asistenteFlotanteInput.value.trim();
+      if (!preguntaTexto) return;
+
+      const consultaNorm = normalizar(preguntaTexto);
+      const palabras = consultaNorm.split(/\s+/).filter(Boolean);
+
+      let mejorCoincidencia = null;
+      let mayorPuntaje = 0;
+
+      for (const item of RESPUESTAS_GUIA) {
+        let puntaje = 0;
+        for (const kw of item.keywords) {
+          if (consultaNorm.includes(kw)) puntaje += 3;
+        }
+        for (const pal of palabras) {
+          if (item.keywords.includes(pal)) puntaje += 1;
+        }
+        if (puntaje > mayorPuntaje) {
+          mayorPuntaje = puntaje;
+          mejorCoincidencia = item;
+        }
+      }
+
+      cerrarRecuadroAsistente();
+      asistenteFlotanteInput.value = "";
+      limpiarSubrayados();
+
+      const destino = mejorCoincidencia
+        ? document.querySelector(`[data-subrayable="${mejorCoincidencia.subrayableId}"]`)
+        : null;
+
+      avisoBusqueda.classList.remove("hidden");
+
+      if (mejorCoincidencia && destino) {
+        irAGuia(mejorCoincidencia.guideTab);
+        destino.classList.add("respuesta-subrayada");
+        avisoBusquedaTexto.textContent = `Pregunta: "${preguntaTexto}" → Respuesta subrayada en la guía (${mejorCoincidencia.etiqueta}).`;
+        destino.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        avisoBusquedaTexto.textContent = `Pregunta: "${preguntaTexto}" → No se encontró un subrayado exacto. Prueba con palabras como preventivo, correctivo, herramientas, fusible o grasa.`;
+      }
+    });
+// ==================== LÓGICA DE ACTIVIDADES Y PANTALLAS SEPARADAS ====================
+    let actTemaActual = "preventivo";
+    let modoJuegoActual = "casos";
+    let pasosOrdenarActuales = [];
+    let rondaCasos = [];
+    let indiceCasoActual = 0;
+    let aciertosRondaCasos = 0;
+    let carrilSeleccionado = 1;
+    let casoRespondido = false;
+    let temporizadorAvance = null;
+
+    const vistaSelectorMinijuego = document.getElementById("vista-selector-minijuego");
+    const vistaMinijuegoActivo = document.getElementById("vista-minijuego-activo");
+    const actTabButtons = document.querySelectorAll(".act-tab-btn");
+    const selectorOpcionBtns = document.querySelectorAll(".selector-opcion-btn");
+
+    const btnVolverSelector = document.getElementById("btn-volver-selector");
+    const btnReiniciarJuego = document.getElementById("btn-reiniciar-juego");
+    const etiquetaMantenimientoJuego = document.getElementById("etiqueta-mantenimiento-juego");
+
+    const panelJuegoOrdenar = document.getElementById("panel-juego-ordenar");
+    const panelJuegoCasos = document.getElementById("panel-juego-casos");
+
+    const tituloOrdenar = document.getElementById("titulo-ordenar");
+    const descOrdenar = document.getElementById("desc-ordenar");
+    const listaOrdenar = document.getElementById("lista-ordenar");
+    const btnVerificarOrden = document.getElementById("btn-verificar-orden");
+    const btnMezclarOrden = document.getElementById("btn-mezclar-orden");
+    const feedbackOrden = document.getElementById("feedback-orden");
+
+    const casoProgreso = document.getElementById("caso-progreso");
+    const casoPuntaje = document.getElementById("caso-puntaje");
+    const casoTipo = document.getElementById("caso-tipo");
+    const casoPregunta = document.getElementById("caso-pregunta");
+    const casoEscenario = document.getElementById("caso-escenario");
+    const carrilesGrid = document.getElementById("carriles-grid");
+
+    const pistaCarritoEscena = document.getElementById("pista-carrito-escena");
+    const carreterasTripleGrid = document.getElementById("carreteras-triple-grid");
+    const carritoCentralBox = document.getElementById("carrito-central-box");
+    const carritoUnidad = document.getElementById("carrito-unidad");
+    const carritoEtiqueta = document.getElementById("carrito-etiqueta");
+    const btnCarrilIzq = document.getElementById("btn-carril-izq");
+    const btnCarrilDer = document.getElementById("btn-carril-der");
+    const btnConfirmarCarrito = document.getElementById("btn-confirmar-carrito");
+
+    const arenaVisual = document.getElementById("arena-visual");
+    const btnDispararLaser = document.getElementById("btn-disparar-laser");
+    const rayoLaser = document.getElementById("rayo-laser");
+
+    const feedbackCaso = document.getElementById("feedback-caso");
+    const btnSiguienteCaso = document.getElementById("btn-siguiente-caso");
+    const resumenCasos = document.getElementById("resumen-casos");
+
+    function limpiarTemporizadorAvance() {
+      if (temporizadorAvance) {
+        clearTimeout(temporizadorAvance);
+        temporizadorAvance = null;
+      }
+    }
+
+    function barajarArray(arr) {
+      const copia = [...arr];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    }
+
+    function crearPasosMezclados(ordenCorrecto) {
+      let mezclados = barajarArray(ordenCorrecto);
+      if (JSON.stringify(mezclados) === JSON.stringify(ordenCorrecto)) {
+        mezclados = [...mezcladas.slice(1), mezcladas[0]];
+      }
+      return mezclados;
+    }
+
+    function abrirPantallaSelectorMinijuego() {
+      limpiarTemporizadorAvance();
+      vistaSelectorMinijuego.classList.remove("hidden");
+      vistaMinijuegoActivo.classList.add("hidden");
+    }
+
+    function renderizarOrdenar() {
+      const data = ACTIVIDADES_DATA[actTemaActual];
+      const nombreTema = actTemaActual === "preventivo" ? "Preventivo" : "Correctivo";
+      tituloOrdenar.textContent = `Ordena paso a paso: Mantenimiento ${nombreTema}`;
+      descOrdenar.textContent = data.ordenarDesc;
+      feedbackOrden.classList.add("hidden");
+      feedbackOrden.innerHTML = "";
+
+      listaOrdenar.innerHTML = pasosOrdenarActuales
+        .map(
+          (texto, idx) => `
+          <div class="puzzle-item">
+            <span class="puzzle-texto">${texto}</span>
+            <div class="puzzle-controles">
+              <button type="button" class="btn-mini" data-move="up" data-idx="${idx}" ${idx === 0 ? "disabled" : ""}>↑</button>
+              <button type="button" class="btn-mini" data-move="down" data-idx="${idx}" ${
+            idx === pasosOrdenarActuales.length - 1 ? "disabled" : ""
+          }>↓</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    listaOrdenar.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-move]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const dir = btn.dataset.move;
+
+      if (dir === "up" && idx > 0) {
+        [pasosOrdenarActuales[idx - 1], pasosOrdenarActuales[idx]] = [
+          pasosOrdenarActuales[idx],
+          pasosOrdenarActuales[idx - 1]
+        ];
+      } else if (dir === "down" && idx < pasosOrdenarActuales.length - 1) {
+        [pasosOrdenarActuales[idx + 1], pasosOrdenarActuales[idx]] = [
+          pasosOrdenarActuales[idx],
+          pasosOrdenarActuales[idx + 1]
+        ];
+      }
+      renderizarOrdenar();
+    });
+
+    btnMezclarOrden.addEventListener("click", () => {
+      pasosOrdenarActuales = crearPasosMezclados(ACTIVIDADES_DATA[actTemaActual].ordenCorrecto);
+      renderizarOrdenar();
+    });
+
+    btnVerificarOrden.addEventListener("click", () => {
+      const correcto = ACTIVIDADES_DATA[actTemaActual].ordenCorrecto;
+      const aciertosEnPosicion = pasosOrdenarActuales.filter((paso, i) => paso === correcto[i]).length;
+      const esIgual = aciertosEnPosicion === correcto.length;
+
+      feedbackOrden.classList.remove("hidden");
+      if (esIgual) {
+        feedbackOrden.innerHTML = "<p><strong>¡Excelente!</strong> Ordenaste correctamente los 5 pasos del procedimiento según lo aprendido en la guía.</p>";
+      } else {
+        feedbackOrden.innerHTML = `<p><strong>Tienes ${aciertosEnPosicion} de ${correcto.length} pasos en su posición correcta.</strong> Revisa con calma el orden lógico desde la preparación inicial hasta la verificación final e inténtalo de nuevo.</p>`;
+      }
+    });
+
+    function actualizarSeleccionCarrito() {
+      const tarjetas = carreterasTripleGrid.querySelectorAll(".carretera-carril-card");
+      tarjetas.forEach((card, i) => {
+        card.classList.toggle("seleccionado", i === carrilSeleccionado);
+      });
+      carritoEtiqueta.textContent = `Carretera ${carrilSeleccionado + 1}`;
+    }
+
+    function configurarControlesModoCaso() {
+      const esCarrito = modoJuegoActual === "carrito";
+      const esLaser = modoJuegoActual === "laser";
+      const esSoloCasos = modoJuegoActual === "casos";
+
+      pistaCarritoEscena.classList.toggle("hidden", !esCarrito);
+      arenaVisual.classList.toggle("hidden", !esLaser);
+      carrilesGrid.classList.toggle("hidden", esCarrito);
+      casoEscenario.classList.toggle("hidden", !esSoloCasos);
+    }
+
+    function prepararRondaCasos() {
+      limpiarTemporizadorAvance();
+      const banco = ACTIVIDADES_DATA[actTemaActual].casos;
+      const elegidos = barajarArray(banco).slice(0, 5);
+      rondaCasos = elegidos.map((caso) => {
+        const pares = caso.opciones.map((txt, originalIdx) => ({
+          texto: txt,
+          esCorrecta: originalIdx === caso.correcta
+        }));
+        const mezcladas = barajarArray(pares);
+        return {
+          tipo: caso.tipo,
+          pregunta: caso.pregunta,
+          escenario: caso.escenario,
+          explicacion: caso.explicacion,
+          opcionesMezcladas: mezcladas,
+          indiceCorrecto: mezcladas.findIndex((o) => o.esCorrecta)
+        };
+      });
+
+      indiceCasoActual = 0;
+      aciertosRondaCasos = 0;
+      resumenCasos.classList.add("hidden");
+      resumenCasos.innerHTML = "";
+      configurarControlesModoCaso();
+      renderizarCasoActual();
+    }
+
+    function renderizarCasoActual() {
+      limpiarTemporizadorAvance();
+      casoPuntaje.textContent = `Aciertos: ${aciertosRondaCasos}`;
+
+      if (indiceCasoActual >= rondaCasos.length) {
+        casoProgreso.textContent = "Ronda completada";
+        casoTipo.textContent = "Evaluación finalizada";
+        casoPregunta.textContent = "¡Completaste los 5 retos de esta ronda!";
+        casoEscenario.textContent = "Revisa tu puntaje o genera nuevos casos para seguir practicando.";
+        carrilesGrid.innerHTML = "";
+        carreterasTripleGrid.innerHTML = "";
+        pistaCarritoEscena.classList.add("hidden");
+        arenaVisual.classList.add("hidden");
+        feedbackCaso.classList.add("hidden");
+        btnSiguienteCaso.classList.add("hidden");
+        resumenCasos.classList.remove("hidden");
+        resumenCasos.innerHTML = `
+          <h4>Resultado final: ${aciertosRondaCasos} de ${rondaCasos.length} aciertos</h4>
+          <p>Haz clic en <strong>"Reiniciar / Mezclar"</strong> para jugar con otra ronda sorteada.</p>
+        `;
+        return;
+      }
+
+      const actual = rondaCasos[indiceCasoActual];
+      casoRespondido = false;
+      carrilSeleccionado = 1;
+      rayoLaser.classList.add("hidden");
+      feedbackCaso.classList.add("hidden");
+      feedbackCaso.innerHTML = "";
+      btnSiguienteCaso.classList.add("hidden");
+      carritoCentralBox.classList.remove("llegada-ok", "llegada-error");
+
+      casoProgreso.textContent = `Reto ${indiceCasoActual + 1} / ${rondaCasos.length}`;
+      casoTipo.textContent = actual.tipo;
+      casoPregunta.textContent = actual.pregunta;
+      casoEscenario.textContent = actual.escenario;
+
+      const letras = ["A", "B", "C"];
+
+      if (modoJuegoActual === "carrito") {
+        carreterasTripleGrid.innerHTML = actual.opcionesMezcladas
+          .map(
+            (op, idx) => `
+            <div class="carretera-carril-card ${idx === carrilSeleccionado ? "seleccionado" : ""}" data-carril="${idx}" role="button" tabindex="0">
+              <div class="cuadrito-respuesta-flotante">
+                <strong>${letras[idx]}.</strong> ${op.texto}
+              </div>
+              <span class="carretera-etiqueta-inferior">Carretera ${idx + 1}</span>
+            </div>
+          `
+          )
+          .join("");
+
+        carreterasTripleGrid.querySelectorAll(".carretera-carril-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            if (casoRespondido) return;
+            carrilSeleccionado = Number(card.dataset.carril);
+            actualizarSeleccionCarrito();
+            evaluarSeleccion("Carrito");
+          });
+        });
+
+        actualizarSeleccionCarrito();
+      } else {
+        carrilesGrid.innerHTML = actual.opcionesMezcladas
+          .map(
+            (op, idx) => `
+            <button type="button" class="opcion-reto-fila" data-carril="${idx}">
+              <span class="opcion-reto-letra">${letras[idx]}</span>
+              <span>${op.texto}</span>
+            </button>
+          `
+          )
+          .join("");
+
+        carrilesGrid.querySelectorAll(".opcion-reto-fila").forEach((fila) => {
+          fila.addEventListener("click", () => {
+            if (casoRespondido) return;
+            carrilSeleccionado = Number(fila.dataset.carril);
+            if (modoJuegoActual === "casos") {
+              evaluarSeleccion("Caso");
+            } else {
+              carrilesGrid.querySelectorAll(".opcion-reto-fila").forEach((f, i) => {
+                f.classList.toggle("seleccionado", i === carrilSeleccionado);
+              });
+            }
+          });
+        });
+      }
+    }
+
+    function evaluarSeleccion(metodoUsado) {
+      if (casoRespondido || indiceCasoActual >= rondaCasos.length) return;
+      casoRespondido = true;
+
+      const actual = rondaCasos[indiceCasoActual];
+      const acerto = carrilSeleccionado === actual.indiceCorrecto;
+      if (acerto) {
+        aciertosRondaCasos++;
+        casoPuntaje.textContent = `Aciertos: ${aciertosRondaCasos}`;
+      }
+
+      if (modoJuegoActual === "carrito") {
+        const tarjetas = carreterasTripleGrid.querySelectorAll(".carretera-carril-card");
+        tarjetas.forEach((card, idx) => {
+          if (idx === actual.indiceCorrecto) {
+            card.classList.add("correcta");
+          } else if (idx === carrilSeleccionado && !acerto) {
+            card.classList.add("incorrecta");
+          }
+        });
+
+        carritoCentralBox.classList.toggle("llegada-ok", acerto);
+        carritoCentralBox.classList.toggle("llegada-error", !acerto);
+
+        const fraseMotivadora = FRASES_MOTIVADORAS[indiceCasoActual % FRASES_MOTIVADORAS.length];
+        feedbackCaso.classList.remove("hidden");
+
+        if (acerto) {
+          feedbackCaso.innerHTML = `
+            <div class="mensaje-estado-carrito">
+              <span class="icono-resultado-grande icono-resultado-ok">✓</span>
+              <div>
+                <p><strong>${fraseMotivadora}</strong></p>
+                <p>${actual.explicacion}</p>
+              </div>
+            </div>
+          `;
+        } else {
+          feedbackCaso.innerHTML = `
+            <div class="mensaje-estado-carrito">
+              <span class="icono-resultado-grande icono-resultado-x">✗</span>
+              <div>
+                <p><strong>Se le recomienda volver a leer la guía.</strong></p>
+                <p>${actual.explicacion}</p>
+              </div>
+            </div>
+          `;
+        }
+
+        temporizadorAvance = setTimeout(() => {
+          indiceCasoActual++;
+          renderizarCasoActual();
+        }, 2400);
+        return;
+      }
+
+      const filas = carrilesGrid.querySelectorAll(".opcion-reto-fila");
+      filas.forEach((fila, idx) => {
+        fila.disabled = true;
+        if (idx === actual.indiceCorrecto) {
+          fila.classList.add("correcta");
+        } else if (idx === carrilSeleccionado && !acerto) {
+          fila.classList.add("incorrecta");
+        }
+      });
+
+      const letras = ["A", "B", "C"];
+      feedbackCaso.classList.remove("hidden");
+      feedbackCaso.innerHTML = acerto
+        ? `<p><strong>¡Respuesta acertada (${metodoUsado})!</strong> Elegiste la <strong>Opción ${letras[carrilSeleccionado]}</strong>. ${actual.explicacion}</p>`
+        : `<p><strong>No es la opción más segura (${metodoUsado}).</strong> La respuesta correcta es la <strong>Opción ${letras[actual.indiceCorrecto]}</strong>. ${actual.explicacion}</p>`;
+
+      btnSiguienteCaso.classList.remove("hidden");
+    }
+
+    function moverCarrilConTeclado(delta) {
+      if (casoRespondido || modoJuegoActual !== "carrito" || panelJuegoCasos.classList.contains("hidden")) return;
+      carrilSeleccionado = (carrilSeleccionado + delta + 3) % 3;
+      actualizarSeleccionCarrito();
+    }
+
+    btnCarrilIzq.addEventListener("click", () => moverCarrilConTeclado(-1));
+    btnCarrilDer.addEventListener("click", () => moverCarrilConTeclado(1));
+    btnConfirmarCarrito.addEventListener("click", () => evaluarSeleccion("Carrito"));
+
+    document.addEventListener("keydown", (e) => {
+      if (!secActividades.classList.contains("active")) return;
+      if (modoJuegoActual !== "carrito" || panelJuegoCasos.classList.contains("hidden")) return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        moverCarrilConTeclado(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        moverCarrilConTeclado(1);
+      } else if (e.key === "Enter" && !casoRespondido) {
+        e.preventDefault();
+        evaluarSeleccion("Carrito");
+      }
+    });
+
+    btnDispararLaser.addEventListener("click", () => {
+      if (casoRespondido || indiceCasoActual >= rondaCasos.length) return;
+      const pctLeft = carrilSeleccionado === 0 ? "16.6%" : carrilSeleccionado === 1 ? "50%" : "83.3%";
+      rayoLaser.style.left = pctLeft;
+      rayoLaser.classList.remove("hidden");
+      setTimeout(() => {
+        rayoLaser.classList.add("hidden");
+      }, 450);
+      evaluarSeleccion("Rayo láser");
+    });
+
+    btnSiguienteCaso.addEventListener("click", () => {
+      indiceCasoActual++;
+      renderizarCasoActual();
+    });
+
+    function abrirMinijuego(modo) {
+      limpiarTemporizadorAvance();
+      modoJuegoActual = modo;
+      vistaSelectorMinijuego.classList.add("hidden");
+      vistaMinijuegoActivo.classList.remove("hidden");
+
+      const labelTema = actTemaActual === "preventivo" ? "Mantenimiento Preventivo" : "Mantenimiento Correctivo";
+      etiquetaMantenimientoJuego.textContent = labelTema;
+
+      if (modo === "ordenar") {
+        panelJuegoOrdenar.classList.remove("hidden");
+        panelJuegoCasos.classList.add("hidden");
+        pasosOrdenarActuales = crearPasosMezclados(ACTIVIDADES_DATA[actTemaActual].ordenCorrecto);
+        renderizarOrdenar();
+      } else {
+        panelJuegoOrdenar.classList.add("hidden");
+        panelJuegoCasos.classList.remove("hidden");
+        prepararRondaCasos();
+      }
+    }
+
+    actTabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        actTemaActual = btn.dataset.actTema;
+        actTabButtons.forEach((b) => b.classList.toggle("active", b.dataset.actTema === actTemaActual));
+      });
+    });
+
+    selectorOpcionBtns.forEach((btn) => {
+      btn.addEventListener("click", () => abrirMinijuego(btn.dataset.modoJuego));
+    });
+
+    btnVolverSelector.addEventListener("click", abrirPantallaSelectorMinijuego);
+
+    btnReiniciarJuego.addEventListener("click", () => {
+      abrirMinijuego(modoJuegoActual);
+    });
+// ==================== LÓGICA DE ACTIVIDADES Y PANTALLAS SEPARADAS ====================
+    let actTemaActual = "preventivo";
+    let modoJuegoActual = "casos";
+    let pasosOrdenarActuales = [];
+    let rondaCasos = [];
+    let indiceCasoActual = 0;
+    let aciertosRondaCasos = 0;
+    let carrilSeleccionado = 1;
+    let casoRespondido = false;
+    let temporizadorAvance = null;
+
+    const vistaSelectorMinijuego = document.getElementById("vista-selector-minijuego");
+    const vistaMinijuegoActivo = document.getElementById("vista-minijuego-activo");
+    const actTabButtons = document.querySelectorAll(".act-tab-btn");
+    const selectorOpcionBtns = document.querySelectorAll(".selector-opcion-btn");
+
+    const btnVolverSelector = document.getElementById("btn-volver-selector");
+    const btnReiniciarJuego = document.getElementById("btn-reiniciar-juego");
+    const etiquetaMantenimientoJuego = document.getElementById("etiqueta-mantenimiento-juego");
+
+    const panelJuegoOrdenar = document.getElementById("panel-juego-ordenar");
+    const panelJuegoCasos = document.getElementById("panel-juego-casos");
+
+    const tituloOrdenar = document.getElementById("titulo-ordenar");
+    const descOrdenar = document.getElementById("desc-ordenar");
+    const listaOrdenar = document.getElementById("lista-ordenar");
+    const btnVerificarOrden = document.getElementById("btn-verificar-orden");
+    const btnMezclarOrden = document.getElementById("btn-mezclar-orden");
+    const feedbackOrden = document.getElementById("feedback-orden");
+
+    const casoProgreso = document.getElementById("caso-progreso");
+    const casoPuntaje = document.getElementById("caso-puntaje");
+    const casoTipo = document.getElementById("caso-tipo");
+    const casoPregunta = document.getElementById("caso-pregunta");
+    const casoEscenario = document.getElementById("caso-escenario");
+    const carrilesGrid = document.getElementById("carriles-grid");
+
+    const pistaCarritoEscena = document.getElementById("pista-carrito-escena");
+    const carreterasTripleGrid = document.getElementById("carreteras-triple-grid");
+    const carritoCentralBox = document.getElementById("carrito-central-box");
+    const carritoUnidad = document.getElementById("carrito-unidad");
+    const carritoEtiqueta = document.getElementById("carrito-etiqueta");
+    const btnCarrilIzq = document.getElementById("btn-carril-izq");
+    const btnCarrilDer = document.getElementById("btn-carril-der");
+    const btnConfirmarCarrito = document.getElementById("btn-confirmar-carrito");
+
+    const arenaVisual = document.getElementById("arena-visual");
+    const btnDispararLaser = document.getElementById("btn-disparar-laser");
+    const rayoLaser = document.getElementById("rayo-laser");
+
+    const feedbackCaso = document.getElementById("feedback-caso");
+    const btnSiguienteCaso = document.getElementById("btn-siguiente-caso");
+    const resumenCasos = document.getElementById("resumen-casos");
+
+    function limpiarTemporizadorAvance() {
+      if (temporizadorAvance) {
+        clearTimeout(temporizadorAvance);
+        temporizadorAvance = null;
+      }
+    }
+
+    function barajarArray(arr) {
+      const copia = [...arr];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    }
+
+    function crearPasosMezclados(ordenCorrecto) {
+      let mezclados = barajarArray(ordenCorrecto);
+      if (JSON.stringify(mezclados) === JSON.stringify(ordenCorrecto)) {
+        mezclados = [...mezcladas.slice(1), mezcladas[0]];
+      }
+      return mezclados;
+    }
+
+    function abrirPantallaSelectorMinijuego() {
+      limpiarTemporizadorAvance();
+      vistaSelectorMinijuego.classList.remove("hidden");
+      vistaMinijuegoActivo.classList.add("hidden");
+    }
+
+    function renderizarOrdenar() {
+      const data = ACTIVIDADES_DATA[actTemaActual];
+      const nombreTema = actTemaActual === "preventivo" ? "Preventivo" : "Correctivo";
+      tituloOrdenar.textContent = `Ordena paso a paso: Mantenimiento ${nombreTema}`;
+      descOrdenar.textContent = data.ordenarDesc;
+      feedbackOrden.classList.add("hidden");
+      feedbackOrden.innerHTML = "";
+
+      listaOrdenar.innerHTML = pasosOrdenarActuales
+        .map(
+          (texto, idx) => `
+          <div class="puzzle-item">
+            <span class="puzzle-texto">${texto}</span>
+            <div class="puzzle-controles">
+              <button type="button" class="btn-mini" data-move="up" data-idx="${idx}" ${idx === 0 ? "disabled" : ""}>↑</button>
+              <button type="button" class="btn-mini" data-move="down" data-idx="${idx}" ${
+            idx === pasosOrdenarActuales.length - 1 ? "disabled" : ""
+          }>↓</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    listaOrdenar.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-move]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const dir = btn.dataset.move;
+
+      if (dir === "up" && idx > 0) {
+        [pasosOrdenarActuales[idx - 1], pasosOrdenarActuales[idx]] = [
+          pasosOrdenarActuales[idx],
+          pasosOrdenarActuales[idx - 1]
+        ];
+      } else if (dir === "down" && idx < pasosOrdenarActuales.length - 1) {
+        [pasosOrdenarActuales[idx + 1], pasosOrdenarActuales[idx]] = [
+          pasosOrdenarActuales[idx],
+          pasosOrdenarActuales[idx + 1]
+        ];
+      }
+      renderizarOrdenar();
+    });
+
+    btnMezclarOrden.addEventListener("click", () => {
+      pasosOrdenarActuales = crearPasosMezclados(ACTIVIDADES_DATA[actTemaActual].ordenCorrecto);
+      renderizarOrdenar();
+    });
+
+    btnVerificarOrden.addEventListener("click", () => {
+      const correcto = ACTIVIDADES_DATA[actTemaActual].ordenCorrecto;
+      const aciertosEnPosicion = pasosOrdenarActuales.filter((paso, i) => paso === correcto[i]).length;
+      const esIgual = aciertosEnPosicion === correcto.length;
+
+      feedbackOrden.classList.remove("hidden");
+      if (esIgual) {
+        feedbackOrden.innerHTML = "<p><strong>¡Excelente!</strong> Ordenaste correctamente los 5 pasos del procedimiento según lo aprendido en la guía.</p>";
+      } else {
+        feedbackOrden.innerHTML = `<p><strong>Tienes ${aciertosEnPosicion} de ${correcto.length} pasos en su posición correcta.</strong> Revisa con calma el orden lógico desde la preparación inicial hasta la verificación final e inténtalo de nuevo.</p>`;
+      }
+    });
+
+    function actualizarSeleccionCarrito() {
+      const tarjetas = carreterasTripleGrid.querySelectorAll(".carretera-carril-card");
+      tarjetas.forEach((card, i) => {
+        card.classList.toggle("seleccionado", i === carrilSeleccionado);
+      });
+      carritoEtiqueta.textContent = `Carretera ${carrilSeleccionado + 1}`;
+    }
+
+    function configurarControlesModoCaso() {
+      const esCarrito = modoJuegoActual === "carrito";
+      const esLaser = modoJuegoActual === "laser";
+      const esSoloCasos = modoJuegoActual === "casos";
+
+      pistaCarritoEscena.classList.toggle("hidden", !esCarrito);
+      arenaVisual.classList.toggle("hidden", !esLaser);
+      carrilesGrid.classList.toggle("hidden", esCarrito);
+      casoEscenario.classList.toggle("hidden", !esSoloCasos);
+    }
+
+    function prepararRondaCasos() {
+      limpiarTemporizadorAvance();
+      const banco = ACTIVIDADES_DATA[actTemaActual].casos;
+      const elegidos = barajarArray(banco).slice(0, 5);
+      rondaCasos = elegidos.map((caso) => {
+        const pares = caso.opciones.map((txt, originalIdx) => ({
+          texto: txt,
+          esCorrecta: originalIdx === caso.correcta
+        }));
+        const mezcladas = barajarArray(pares);
+        return {
+          tipo: caso.tipo,
+          pregunta: caso.pregunta,
+          escenario: caso.escenario,
+          explicacion: caso.explicacion,
+          opcionesMezcladas: mezcladas,
+          indiceCorrecto: mezcladas.findIndex((o) => o.esCorrecta)
+        };
+      });
+
+      indiceCasoActual = 0;
+      aciertosRondaCasos = 0;
+      resumenCasos.classList.add("hidden");
+      resumenCasos.innerHTML = "";
+      configurarControlesModoCaso();
+      renderizarCasoActual();
+    }
+
+    function renderizarCasoActual() {
+      limpiarTemporizadorAvance();
+      casoPuntaje.textContent = `Aciertos: ${aciertosRondaCasos}`;
+
+      if (indiceCasoActual >= rondaCasos.length) {
+        casoProgreso.textContent = "Ronda completada";
+        casoTipo.textContent = "Evaluación finalizada";
+        casoPregunta.textContent = "¡Completaste los 5 retos de esta ronda!";
+        casoEscenario.textContent = "Revisa tu puntaje o genera nuevos casos para seguir practicando.";
+        carrilesGrid.innerHTML = "";
+        carreterasTripleGrid.innerHTML = "";
+        pistaCarritoEscena.classList.add("hidden");
+        arenaVisual.classList.add("hidden");
+        feedbackCaso.classList.add("hidden");
+        btnSiguienteCaso.classList.add("hidden");
+        resumenCasos.classList.remove("hidden");
+        resumenCasos.innerHTML = `
+          <h4>Resultado final: ${aciertosRondaCasos} de ${rondaCasos.length} aciertos</h4>
+          <p>Haz clic en <strong>"Reiniciar / Mezclar"</strong> para jugar con otra ronda sorteada.</p>
+        `;
+        return;
+      }
+
+      const actual = rondaCasos[indiceCasoActual];
+      casoRespondido = false;
+      carrilSeleccionado = 1;
+      rayoLaser.classList.add("hidden");
+      feedbackCaso.classList.add("hidden");
+      feedbackCaso.innerHTML = "";
+      btnSiguienteCaso.classList.add("hidden");
+      carritoCentralBox.classList.remove("llegada-ok", "llegada-error");
+
+      casoProgreso.textContent = `Reto ${indiceCasoActual + 1} / ${rondaCasos.length}`;
+      casoTipo.textContent = actual.tipo;
+      casoPregunta.textContent = actual.pregunta;
+      casoEscenario.textContent = actual.escenario;
+
+      const letras = ["A", "B", "C"];
+
+      if (modoJuegoActual === "carrito") {
+        carreterasTripleGrid.innerHTML = actual.opcionesMezcladas
+          .map(
+            (op, idx) => `
+            <div class="carretera-carril-card ${idx === carrilSeleccionado ? "seleccionado" : ""}" data-carril="${idx}" role="button" tabindex="0">
+              <div class="cuadrito-respuesta-flotante">
+                <strong>${letras[idx]}.</strong> ${op.texto}
+              </div>
+              <span class="carretera-etiqueta-inferior">Carretera ${idx + 1}</span>
+            </div>
+          `
+          )
+          .join("");
+
+        carreterasTripleGrid.querySelectorAll(".carretera-carril-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            if (casoRespondido) return;
+            carrilSeleccionado = Number(card.dataset.carril);
+            actualizarSeleccionCarrito();
+            evaluarSeleccion("Carrito");
+          });
+        });
+
+        actualizarSeleccionCarrito();
+      } else {
+        carrilesGrid.innerHTML = actual.opcionesMezcladas
+          .map(
+            (op, idx) => `
+            <button type="button" class="opcion-reto-fila" data-carril="${idx}">
+              <span class="opcion-reto-letra">${letras[idx]}</span>
+              <span>${op.texto}</span>
+            </button>
+          `
+          )
+          .join("");
+
+        carrilesGrid.querySelectorAll(".opcion-reto-fila").forEach((fila) => {
+          fila.addEventListener("click", () => {
+            if (casoRespondido) return;
+            carrilSeleccionado = Number(fila.dataset.carril);
+            if (modoJuegoActual === "casos") {
+              evaluarSeleccion("Caso");
+            } else {
+              carrilesGrid.querySelectorAll(".opcion-reto-fila").forEach((f, i) => {
+                f.classList.toggle("seleccionado", i === carrilSeleccionado);
+              });
+            }
+          });
+        });
+      }
+    }
+
+    function evaluarSeleccion(metodoUsado) {
+      if (casoRespondido || indiceCasoActual >= rondaCasos.length) return;
+      casoRespondido = true;
+
+      const actual = rondaCasos[indiceCasoActual];
+      const acerto = carrilSeleccionado === actual.indiceCorrecto;
+      if (acerto) {
+        aciertosRondaCasos++;
+        casoPuntaje.textContent = `Aciertos: ${aciertosRondaCasos}`;
+      }
+
+      if (modoJuegoActual === "carrito") {
+        const tarjetas = carreterasTripleGrid.querySelectorAll(".carretera-carril-card");
+        tarjetas.forEach((card, idx) => {
+          if (idx === actual.indiceCorrecto) {
+            card.classList.add("correcta");
+          } else if (idx === carrilSeleccionado && !acerto) {
+            card.classList.add("incorrecta");
+          }
+        });
+
+        carritoCentralBox.classList.toggle("llegada-ok", acerto);
+        carritoCentralBox.classList.toggle("llegada-error", !acerto);
+
+        const fraseMotivadora = FRASES_MOTIVADORAS[indiceCasoActual % FRASES_MOTIVADORAS.length];
+        feedbackCaso.classList.remove("hidden");
+
+        if (acerto) {
+          feedbackCaso.innerHTML = `
+            <div class="mensaje-estado-carrito">
+              <span class="icono-resultado-grande icono-resultado-ok">✓</span>
+              <div>
+                <p><strong>${fraseMotivadora}</strong></p>
+                <p>${actual.explicacion}</p>
+              </div>
+            </div>
+          `;
+        } else {
+          feedbackCaso.innerHTML = `
+            <div class="mensaje-estado-carrito">
+              <span class="icono-resultado-grande icono-resultado-x">✗</span>
+              <div>
+                <p><strong>Se le recomienda volver a leer la guía.</strong></p>
+                <p>${actual.explicacion}</p>
+              </div>
+            </div>
+          `;
+        }
+
+        temporizadorAvance = setTimeout(() => {
+          indiceCasoActual++;
+          renderizarCasoActual();
+        }, 2400);
+        return;
+      }
+
+      const filas = carrilesGrid.querySelectorAll(".opcion-reto-fila");
+      filas.forEach((fila, idx) => {
+        fila.disabled = true;
+        if (idx === actual.indiceCorrecto) {
+          fila.classList.add("correcta");
+        } else if (idx === carrilSeleccionado && !acerto) {
+          fila.classList.add("incorrecta");
+        }
+      });
+
+      const letras = ["A", "B", "C"];
+      feedbackCaso.classList.remove("hidden");
+      feedbackCaso.innerHTML = acerto
+        ? `<p><strong>¡Respuesta acertada (${metodoUsado})!</strong> Elegiste la <strong>Opción ${letras[carrilSeleccionado]}</strong>. ${actual.explicacion}</p>`
+        : `<p><strong>No es la opción más segura (${metodoUsado}).</strong> La respuesta correcta es la <strong>Opción ${letras[actual.indiceCorrecto]}</strong>. ${actual.explicacion}</p>`;
+
+      btnSiguienteCaso.classList.remove("hidden");
+    }
+
+    function moverCarrilConTeclado(delta) {
+      if (casoRespondido || modoJuegoActual !== "carrito" || panelJuegoCasos.classList.contains("hidden")) return;
+      carrilSeleccionado = (carrilSeleccionado + delta + 3) % 3;
+      actualizarSeleccionCarrito();
+    }
+
+    btnCarrilIzq.addEventListener("click", () => moverCarrilConTeclado(-1));
+    btnCarrilDer.addEventListener("click", () => moverCarrilConTeclado(1));
+    btnConfirmarCarrito.addEventListener("click", () => evaluarSeleccion("Carrito"));
+
+    document.addEventListener("keydown", (e) => {
+      if (!secActividades.classList.contains("active")) return;
+      if (modoJuegoActual !== "carrito" || panelJuegoCasos.classList.contains("hidden")) return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        moverCarrilConTeclado(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        moverCarrilConTeclado(1);
+      } else if (e.key === "Enter" && !casoRespondido) {
+        e.preventDefault();
+        evaluarSeleccion("Carrito");
+      }
+    });
+
+    btnDispararLaser.addEventListener("click", () => {
+      if (casoRespondido || indiceCasoActual >= rondaCasos.length) return;
+      const pctLeft = carrilSeleccionado === 0 ? "16.6%" : carrilSeleccionado === 1 ? "50%" : "83.3%";
+      rayoLaser.style.left = pctLeft;
+      rayoLaser.classList.remove("hidden");
+      setTimeout(() => {
+        rayoLaser.classList.add("hidden");
+      }, 450);
+      evaluarSeleccion("Rayo láser");
+    });
+
+    btnSiguienteCaso.addEventListener("click", () => {
+      indiceCasoActual++;
+      renderizarCasoActual();
+    });
+
+    function abrirMinijuego(modo) {
+      limpiarTemporizadorAvance();
+      modoJuegoActual = modo;
+      vistaSelectorMinijuego.classList.add("hidden");
+      vistaMinijuegoActivo.classList.remove("hidden");
+
+      const labelTema = actTemaActual === "preventivo" ? "Mantenimiento Preventivo" : "Mantenimiento Correctivo";
+      etiquetaMantenimientoJuego.textContent = labelTema;
+
+      if (modo === "ordenar") {
+        panelJuegoOrdenar.classList.remove("hidden");
+        panelJuegoCasos.classList.add("hidden");
+        pasosOrdenarActuales = crearPasosMezclados(ACTIVIDADES_DATA[actTemaActual].ordenCorrecto);
+        renderizarOrdenar();
+      } else {
+        panelJuegoOrdenar.classList.add("hidden");
+        panelJuegoCasos.classList.remove("hidden");
+        prepararRondaCasos();
+      }
+    }
+
+    actTabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        actTemaActual = btn.dataset.actTema;
+        actTabButtons.forEach((b) => b.classList.toggle("active", b.dataset.actTema === actTemaActual));
+      });
+    });
+
+    selectorOpcionBtns.forEach((btn) => {
+      btn.addEventListener("click", () => abrirMinijuego(btn.dataset.modoJuego));
+    });
+
+    btnVolverSelector.addEventListener("click", abrirPantallaSelectorMinijuego);
+
+    btnReiniciarJuego.addEventListener("click", () => {
+      abrirMinijuego(modoJuegoActual);
+    });
+// ==================== LÓGICA DE ACTIVIDADES Y PANTALLAS SEPARADAS ====================
+    let actTemaActual = "preventivo";
+    let modoJuegoActual = "casos";
+    let pasosOrdenarActuales = [];
+    let rondaCasos = [];
+    let indiceCasoActual = 0;
+    let aciertosRondaCasos = 0;
+    let carrilSeleccionado = 1;
+    let casoRespondido = false;
+    let temporizadorAvance = null;
+
+    const vistaSelectorMinijuego = document.getElementById("vista-selector-minijuego");
+    const vistaMinijuegoActivo = document.getElementById("vista-minijuego-activo");
+    const actTabButtons = document.querySelectorAll(".act-tab-btn");
+    const selectorOpcionBtns = document.querySelectorAll(".selector-opcion-btn");
+
+    const btnVolverSelector = document.getElementById("btn-volver-selector");
+    const btnReiniciarJuego = document.getElementById("btn-reiniciar-juego");
+    const etiquetaMantenimientoJuego = document.getElementById("etiqueta-mantenimiento-juego");
+
+    const panelJuegoOrdenar = document.getElementById("panel-juego-ordenar");
+    const panelJuegoCasos = document.getElementById("panel-juego-casos");
+
+    const tituloOrdenar = document.getElementById("titulo-ordenar");
+    const descOrdenar = document.getElementById("desc-ordenar");
+    const listaOrdenar = document.getElementById("lista-ordenar");
+    const btnVerificarOrden = document.getElementById("btn-verificar-orden");
+    const btnMezclarOrden = document.getElementById("btn-mezclar-orden");
+    const feedbackOrden = document.getElementById("feedback-orden");
+
+    const casoProgreso = document.getElementById("caso-progreso");
+    const casoPuntaje = document.getElementById("caso-puntaje");
+    const casoTipo = document.getElementById("caso-tipo");
+    const casoPregunta = document.getElementById("caso-pregunta");
+    const casoEscenario = document.getElementById("caso-escenario");
+    const carrilesGrid = document.getElementById("carriles-grid");
+
+    const pistaCarritoEscena = document.getElementById("pista-carrito-escena");
+    const carreterasTripleGrid = document.getElementById("carreteras-triple-grid");
+    const carritoCentralBox = document.getElementById("carrito-central-box");
+    const carritoUnidad = document.getElementById("carrito-unidad");
+    const carritoEtiqueta = document.getElementById("carrito-etiqueta");
+    const btnCarrilIzq = document.getElementById("btn-carril-izq");
+    const btnCarrilDer = document.getElementById("btn-carril-der");
+    const btnConfirmarCarrito = document.getElementById("btn-confirmar-carrito");
+
+    const arenaVisual = document.getElementById("arena-visual");
+    const btnDispararLaser = document.getElementById("btn-disparar-laser");
+    const rayoLaser = document.getElementById("rayo-laser");
+
+    const feedbackCaso = document.getElementById("feedback-caso");
+    const btnSiguienteCaso = document.getElementById("btn-siguiente-caso");
+    const resumenCasos = document.getElementById("resumen-casos");
+
+    function limpiarTemporizadorAvance() {
+      if (temporizadorAvance) {
+        clearTimeout(temporizadorAvance);
+        temporizadorAvance = null;
+      }
+    }
+
+    function barajarArray(arr) {
+      const copia = [...arr];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    }
+
+    function crearPasosMezclados(ordenCorrecto) {
+      let mezclados = barajarArray(ordenCorrecto);
+      if (JSON.stringify(mezclados) === JSON.stringify(ordenCorrecto)) {
+        mezclados = [...mezcladas.slice(1), mezcladas[0]];
+      }
+      return mezclados;
+    }
+
+    function abrirPantallaSelectorMinijuego() {
+      limpiarTemporizadorAvance();
+      vistaSelectorMinijuego.classList.remove("hidden");
+      vistaMinijuegoActivo.classList.add("hidden");
+    }
+
+    function renderizarOrdenar() {
+      const data = ACTIVIDADES_DATA[actTemaActual];
+      const nombreTema = actTemaActual === "preventivo" ? "Preventivo" : "Correctivo";
+      tituloOrdenar.textContent = `Ordena paso a paso: Mantenimiento ${nombreTema}`;
+      descOrdenar.textContent = data.ordenarDesc;
+      feedbackOrden.classList.add("hidden");
+      feedbackOrden.innerHTML = "";
+
+      listaOrdenar.innerHTML = pasosOrdenarActuales
+        .map(
+          (texto, idx) => `
+          <div class="puzzle-item">
+            <span class="puzzle-texto">${texto}</span>
+            <div class="puzzle-controles">
+              <button type="button" class="btn-mini" data-move="up" data-idx="${idx}" ${idx === 0 ? "disabled" : ""}>↑</button>
+              <button type="button" class="btn-mini" data-move="down" data-idx="${idx}" ${
+            idx === pasosOrdenarActuales.length - 1 ? "disabled" : ""
+          }>↓</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    listaOrdenar.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-move]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const dir = btn.dataset.move;
+
+      if (dir === "up" && idx > 0) {
+        [pasosOrdenarActuales[idx - 1], pasosOrdenarActuales[idx]] = [
+          pasosOrdenarActuales[idx],
+          pasosOrdenarActuales[idx - 1]
+        ];
+      } else if (dir === "down" && idx < pasosOrdenarActuales.length - 1) {
+        [pasosOrdenarActuales[idx + 1], pasosOrdenarActuales[idx]] = [
+          pasosOrdenarActuales[idx],
+          pasosOrdenarActuales[idx + 1]
+        ];
+      }
+      renderizarOrdenar();
+    });
+
+    btnMezclarOrden.addEventListener("click", () => {
+      pasosOrdenarActuales = crearPasosMezclados(ACTIVIDADES_DATA[actTemaActual].ordenCorrecto);
+      renderizarOrdenar();
+    });
+
+    btnVerificarOrden.addEventListener("click", () => {
+      const correcto = ACTIVIDADES_DATA[actTemaActual].ordenCorrecto;
+      const aciertosEnPosicion = pasosOrdenarActuales.filter((paso, i) => paso === correcto[i]).length;
+      const esIgual = aciertosEnPosicion === correcto.length;
+
+      feedbackOrden.classList.remove("hidden");
+      if (esIgual) {
+        feedbackOrden.innerHTML = "<p><strong>¡Excelente!</strong> Ordenaste correctamente los 5 pasos del procedimiento según lo aprendido en la guía.</p>";
+      } else {
+        feedbackOrden.innerHTML = `<p><strong>Tienes ${aciertosEnPosicion} de ${correcto.length} pasos en su posición correcta.</strong> Revisa con calma el orden lógico desde la preparación inicial hasta la verificación final e inténtalo de nuevo.</p>`;
+      }
+    });
+
+    function actualizarSeleccionCarrito() {
+      const tarjetas = carreterasTripleGrid.querySelectorAll(".carretera-carril-card");
+      tarjetas.forEach((card, i) => {
+        card.classList.toggle("seleccionado", i === carrilSeleccionado);
+      });
+      carritoEtiqueta.textContent = `Carretera ${carrilSeleccionado + 1}`;
+    }
+
+    function configurarControlesModoCaso() {
+      const esCarrito = modoJuegoActual === "carrito";
+      const esLaser = modoJuegoActual === "laser";
+      const esSoloCasos = modoJuegoActual === "casos";
+
+      pistaCarritoEscena.classList.toggle("hidden", !esCarrito);
+      arenaVisual.classList.toggle("hidden", !esLaser);
+      carrilesGrid.classList.toggle("hidden", esCarrito);
+      casoEscenario.classList.toggle("hidden", !esSoloCasos);
+    }
+
+    function prepararRondaCasos() {
+      limpiarTemporizadorAvance();
+      const banco = ACTIVIDADES_DATA[actTemaActual].casos;
+      const elegidos = barajarArray(banco).slice(0, 5);
+      rondaCasos = elegidos.map((caso) => {
+        const pares = caso.opciones.map((txt, originalIdx) => ({
+          texto: txt,
+          esCorrecta: originalIdx === caso.correcta
+        }));
+        const mezcladas = barajarArray(pares);
+        return {
+          tipo: caso.tipo,
+          pregunta: caso.pregunta,
+          escenario: caso.escenario,
+          explicacion: caso.explicacion,
+          opcionesMezcladas: mezcladas,
+          indiceCorrecto: mezcladas.findIndex((o) => o.esCorrecta)
+        };
+      });
+
+      indiceCasoActual = 0;
+      aciertosRondaCasos = 0;
+      resumenCasos.classList.add("hidden");
+      resumenCasos.innerHTML = "";
+      configurarControlesModoCaso();
+      renderizarCasoActual();
+    }
+
+    function renderizarCasoActual() {
+      limpiarTemporizadorAvance();
+      casoPuntaje.textContent = `Aciertos: ${aciertosRondaCasos}`;
+
+      if (indiceCasoActual >= rondaCasos.length) {
+        casoProgreso.textContent = "Ronda completada";
+        casoTipo.textContent = "Evaluación finalizada";
+        casoPregunta.textContent = "¡Completaste los 5 retos de esta ronda!";
+        casoEscenario.textContent = "Revisa tu puntaje o genera nuevos casos para seguir practicando.";
+        carrilesGrid.innerHTML = "";
+        carreterasTripleGrid.innerHTML = "";
+        pistaCarritoEscena.classList.add("hidden");
+        arenaVisual.classList.add("hidden");
+        feedbackCaso.classList.add("hidden");
+        btnSiguienteCaso.classList.add("hidden");
+        resumenCasos.classList.remove("hidden");
+        resumenCasos.innerHTML = `
+          <h4>Resultado final: ${aciertosRondaCasos} de ${rondaCasos.length} aciertos</h4>
+          <p>Haz clic en <strong>"Reiniciar / Mezclar"</strong> para jugar con otra ronda sorteada.</p>
+        `;
+        return;
+      }
+
+      const actual = rondaCasos[indiceCasoActual];
+      casoRespondido = false;
+      carrilSeleccionado = 1;
+      rayoLaser.classList.add("hidden");
+      feedbackCaso.classList.add("hidden");
+      feedbackCaso.innerHTML = "";
+      btnSiguienteCaso.classList.add("hidden");
+      carritoCentralBox.classList.remove("llegada-ok", "llegada-error");
+
+      casoProgreso.textContent = `Reto ${indiceCasoActual + 1} / ${rondaCasos.length}`;
+      casoTipo.textContent = actual.tipo;
+      casoPregunta.textContent = actual.pregunta;
+      casoEscenario.textContent = actual.escenario;
+
+      const letras = ["A", "B", "C"];
+
+      if (modoJuegoActual === "carrito") {
+        carreterasTripleGrid.innerHTML = actual.opcionesMezcladas
+          .map(
+            (op, idx) => `
+            <div class="carretera-carril-card ${idx === carrilSeleccionado ? "seleccionado" : ""}" data-carril="${idx}" role="button" tabindex="0">
+              <div class="cuadrito-respuesta-flotante">
+                <strong>${letras[idx]}.</strong> ${op.texto}
+              </div>
+              <span class="carretera-etiqueta-inferior">Carretera ${idx + 1}</span>
+            </div>
+          `
+          )
+          .join("");
+
+        carreterasTripleGrid.querySelectorAll(".carretera-carril-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            if (casoRespondido) return;
+            carrilSeleccionado = Number(card.dataset.carril);
+            actualizarSeleccionCarrito();
+            evaluarSeleccion("Carrito");
+          });
+        });
+
+        actualizarSeleccionCarrito();
+      } else {
+        carrilesGrid.innerHTML = actual.opcionesMezcladas
+          .map(
+            (op, idx) => `
+            <button type="button" class="opcion-reto-fila" data-carril="${idx}">
+              <span class="opcion-reto-letra">${letras[idx]}</span>
+              <span>${op.texto}</span>
+            </button>
+          `
+          )
+          .join("");
+
+        carrilesGrid.querySelectorAll(".opcion-reto-fila").forEach((fila) => {
+          fila.addEventListener("click", () => {
+            if (casoRespondido) return;
+            carrilSeleccionado = Number(fila.dataset.carril);
+            if (modoJuegoActual === "casos") {
+              evaluarSeleccion("Caso");
+            } else {
+              carrilesGrid.querySelectorAll(".opcion-reto-fila").forEach((f, i) => {
+                f.classList.toggle("seleccionado", i === carrilSeleccionado);
+              });
+            }
+          });
+        });
+      }
+    }
+
+    function evaluarSeleccion(metodoUsado) {
+      if (casoRespondido || indiceCasoActual >= rondaCasos.length) return;
+      casoRespondido = true;
+
+      const actual = rondaCasos[indiceCasoActual];
+      const acerto = carrilSeleccionado === actual.indiceCorrecto;
+      if (acerto) {
+        aciertosRondaCasos++;
+        casoPuntaje.textContent = `Aciertos: ${aciertosRondaCasos}`;
+      }
+
+      if (modoJuegoActual === "carrito") {
+        const tarjetas = carreterasTripleGrid.querySelectorAll(".carretera-carril-card");
+        tarjetas.forEach((card, idx) => {
+          if (idx === actual.indiceCorrecto) {
+            card.classList.add("correcta");
+          } else if (idx === carrilSeleccionado && !acerto) {
+            card.classList.add("incorrecta");
+          }
+        });
+
+        carritoCentralBox.classList.toggle("llegada-ok", acerto);
+        carritoCentralBox.classList.toggle("llegada-error", !acerto);
+
+        const fraseMotivadora = FRASES_MOTIVADORAS[indiceCasoActual % FRASES_MOTIVADORAS.length];
+        feedbackCaso.classList.remove("hidden");
+
+        if (acerto) {
+          feedbackCaso.innerHTML = `
+            <div class="mensaje-estado-carrito">
+              <span class="icono-resultado-grande icono-resultado-ok">✓</span>
+              <div>
+                <p><strong>${fraseMotivadora}</strong></p>
+                <p>${actual.explicacion}</p>
+              </div>
+            </div>
+          `;
+        } else {
+          feedbackCaso.innerHTML = `
+            <div class="mensaje-estado-carrito">
+              <span class="icono-resultado-grande icono-resultado-x">✗</span>
+              <div>
+                <p><strong>Se le recomienda volver a leer la guía.</strong></p>
+                <p>${actual.explicacion}</p>
+              </div>
+            </div>
+          `;
+        }
+
+        temporizadorAvance = setTimeout(() => {
+          indiceCasoActual++;
+          renderizarCasoActual();
+        }, 2400);
+        return;
+      }
+
+      const filas = carrilesGrid.querySelectorAll(".opcion-reto-fila");
+      filas.forEach((fila, idx) => {
+        fila.disabled = true;
+        if (idx === actual.indiceCorrecto) {
+          fila.classList.add("correcta");
+        } else if (idx === carrilSeleccionado && !acerto) {
+          fila.classList.add("incorrecta");
+        }
+      });
+
+      const letras = ["A", "B", "C"];
+      feedbackCaso.classList.remove("hidden");
+      feedbackCaso.innerHTML = acerto
+        ? `<p><strong>¡Respuesta acertada (${metodoUsado})!</strong> Elegiste la <strong>Opción ${letras[carrilSeleccionado]}</strong>. ${actual.explicacion}</p>`
+        : `<p><strong>No es la opción más segura (${metodoUsado}).</strong> La respuesta correcta es la <strong>Opción ${letras[actual.indiceCorrecto]}</strong>. ${actual.explicacion}</p>`;
+
+      btnSiguienteCaso.classList.remove("hidden");
+    }
+
+    function moverCarrilConTeclado(delta) {
+      if (casoRespondido || modoJuegoActual !== "carrito" || panelJuegoCasos.classList.contains("hidden")) return;
+      carrilSeleccionado = (carrilSeleccionado + delta + 3) % 3;
+      actualizarSeleccionCarrito();
+    }
+
+    btnCarrilIzq.addEventListener("click", () => moverCarrilConTeclado(-1));
+    btnCarrilDer.addEventListener("click", () => moverCarrilConTeclado(1));
+    btnConfirmarCarrito.addEventListener("click", () => evaluarSeleccion("Carrito"));
+
+    document.addEventListener("keydown", (e) => {
+      if (!secActividades.classList.contains("active")) return;
+      if (modoJuegoActual !== "carrito" || panelJuegoCasos.classList.contains("hidden")) return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        moverCarrilConTeclado(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        moverCarrilConTeclado(1);
+      } else if (e.key === "Enter" && !casoRespondido) {
+        e.preventDefault();
+        evaluarSeleccion("Carrito");
+      }
+    });
+
+    btnDispararLaser.addEventListener("click", () => {
+      if (casoRespondido || indiceCasoActual >= rondaCasos.length) return;
+      const pctLeft = carrilSeleccionado === 0 ? "16.6%" : carrilSeleccionado === 1 ? "50%" : "83.3%";
+      rayoLaser.style.left = pctLeft;
+      rayoLaser.classList.remove("hidden");
+      setTimeout(() => {
+        rayoLaser.classList.add("hidden");
+      }, 450);
+      evaluarSeleccion("Rayo láser");
+    });
+
+    btnSiguienteCaso.addEventListener("click", () => {
+      indiceCasoActual++;
+      renderizarCasoActual();
+    });
+
+    function abrirMinijuego(modo) {
+      limpiarTemporizadorAvance();
+      modoJuegoActual = modo;
+      vistaSelectorMinijuego.classList.add("hidden");
+      vistaMinijuegoActivo.classList.remove("hidden");
+
+      const labelTema = actTemaActual === "preventivo" ? "Mantenimiento Preventivo" : "Mantenimiento Correctivo";
+      etiquetaMantenimientoJuego.textContent = labelTema;
+
+      if (modo === "ordenar") {
+        panelJuegoOrdenar.classList.remove("hidden");
+        panelJuegoCasos.classList.add("hidden");
+        pasosOrdenarActuales = crearPasosMezclados(ACTIVIDADES_DATA[actTemaActual].ordenCorrecto);
+        renderizarOrdenar();
+      } else {
+        panelJuegoOrdenar.classList.add("hidden");
+        panelJuegoCasos.classList.remove("hidden");
+        prepararRondaCasos();
+      }
+    }
+
+    actTabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        actTemaActual = btn.dataset.actTema;
+        actTabButtons.forEach((b) => b.classList.toggle("active", b.dataset.actTema === actTemaActual));
+      });
+    });
+
+    selectorOpcionBtns.forEach((btn) => {
+      btn.addEventListener("click", () => abrirMinijuego(btn.dataset.modoJuego));
+    });
+
+    btnVolverSelector.addEventListener("click", abrirPantallaSelectorMinijuego);
+
+    btnReiniciarJuego.addEventListener("click", () => {
+      abrirMinijuego(modoJuegoActual);
+    });
+// ==================== LÓGICA DE ACTIVIDADES Y PANTALLAS SEPARADAS ====================
+    let actTemaActual = "preventivo";
+    let modoJuegoActual = "casos";
+    let pasosOrdenarActuales = [];
+    let rondaCasos = [];
+    let indiceCasoActual = 0;
+    let aciertosRondaCasos = 0;
+    let carrilSeleccionado = 1;
+    let casoRespondido = false;
+    let temporizadorAvance = null;
+
+    const vistaSelectorMinijuego = document.getElementById("vista-selector-minijuego");
+    const vistaMinijuegoActivo = document.getElementById("vista-minijuego-activo");
+    const actTabButtons = document.querySelectorAll(".act-tab-btn");
+    const selectorOpcionBtns = document.querySelectorAll(".selector-opcion-btn");
+
+    const btnVolverSelector = document.getElementById("btn-volver-selector");
+    const btnReiniciarJuego = document.getElementById("btn-reiniciar-juego");
+    const etiquetaMantenimientoJuego = document.getElementById("etiqueta-mantenimiento-juego");
+
+    const panelJuegoOrdenar = document.getElementById("panel-juego-ordenar");
+    const panelJuegoCasos = document.getElementById("panel-juego-casos");
+
+    const tituloOrdenar = document.getElementById("titulo-ordenar");
+    const descOrdenar = document.getElementById("desc-ordenar");
+    const listaOrdenar = document.getElementById("lista-ordenar");
+    const btnVerificarOrden = document.getElementById("btn-verificar-orden");
+    const btnMezclarOrden = document.getElementById("btn-mezclar-orden");
+    const feedbackOrden = document.getElementById("feedback-orden");
+
+    const casoProgreso = document.getElementById("caso-progreso");
+    const casoPuntaje = document.getElementById("caso-puntaje");
+    const casoTipo = document.getElementById("caso-tipo");
+    const casoPregunta = document.getElementById("caso-pregunta");
+    const casoEscenario = document.getElementById("caso-escenario");
+    const carrilesGrid = document.getElementById("carriles-grid");
+
+    const pistaCarritoEscena = document.getElementById("pista-carrito-escena");
+    const carreterasTripleGrid = document.getElementById("carreteras-triple-grid");
+    const carritoCentralBox = document.getElementById("carrito-central-box");
+    const carritoUnidad = document.getElementById("carrito-unidad");
+    const carritoEtiqueta = document.getElementById("carrito-etiqueta");
+    const btnCarrilIzq = document.getElementById("btn-carril-izq");
+    const btnCarrilDer = document.getElementById("btn-carril-der");
+    const btnConfirmarCarrito = document.getElementById("btn-confirmar-carrito");
+
+    const arenaVisual = document.getElementById("arena-visual");
+    const btnDispararLaser = document.getElementById("btn-disparar-laser");
+    const rayoLaser = document.getElementById("rayo-laser");
+
+    const feedbackCaso = document.getElementById("feedback-caso");
+    const btnSiguienteCaso = document.getElementById("btn-siguiente-caso");
+    const resumenCasos = document.getElementById("resumen-casos");
+
+    function limpiarTemporizadorAvance() {
+      if (temporizadorAvance) {
+        clearTimeout(temporizadorAvance);
+        temporizadorAvance = null;
+      }
+    }
+
+    function barajarArray(arr) {
+      const copia = [...arr];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    }
+
+    function crearPasosMezclados(ordenCorrecto) {
+      let mezclados = barajarArray(ordenCorrecto);
+      if (JSON.stringify(mezclados) === JSON.stringify(ordenCorrecto)) {
+        mezclados = [...mezcladas.slice(1), mezcladas[0]];
+      }
+      return mezclados;
+    }
+
+    function abrirPantallaSelectorMinijuego() {
+      limpiarTemporizadorAvance();
+      vistaSelectorMinijuego.classList.remove("hidden");
+      vistaMinijuegoActivo.classList.add("hidden");
+    }
+
+    function renderizarOrdenar() {
+      const data = ACTIVIDADES_DATA[actTemaActual];
+      const nombreTema = actTemaActual === "preventivo" ? "Preventivo" : "Correctivo";
+      tituloOrdenar.textContent = `Ordena paso a paso: Mantenimiento ${nombreTema}`;
+      descOrdenar.textContent = data.ordenarDesc;
+      feedbackOrden.classList.add("hidden");
+      feedbackOrden.innerHTML = "";
+
+      listaOrdenar.innerHTML = pasosOrdenarActuales
+        .map(
+          (texto, idx) => `
+          <div class="puzzle-item">
+            <span class="puzzle-texto">${texto}</span>
+            <div class="puzzle-controles">
+              <button type="button" class="btn-mini" data-move="up" data-idx="${idx}" ${idx === 0 ? "disabled" : ""}>↑</button>
+              <button type="button" class="btn-mini" data-move="down" data-idx="${idx}" ${
+            idx === pasosOrdenarActuales.length - 1 ? "disabled" : ""
+          }>↓</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    listaOrdenar.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-move]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const dir = btn.dataset.move;
+
+      if (dir === "up" && idx > 0) {
+        [pasosOrdenarActuales[idx - 1], pasosOrdenarActuales[idx]] = [
+          pasosOrdenarActuales[idx],
+          pasosOrdenarActuales[idx - 1]
+        ];
+      } else if (dir === "down" && idx < pasosOrdenarActuales.length - 1) {
+        [pasosOrdenarActuales[idx + 1], pasosOrdenarActuales[idx]] = [
+          pasosOrdenarActuales[idx],
+          pasosOrdenarActuales[idx + 1]
+        ];
+      }
+      renderizarOrdenar();
+    });
+
+    btnMezclarOrden.addEventListener("click", () => {
+      pasosOrdenarActuales = crearPasosMezclados(ACTIVIDADES_DATA[actTemaActual].ordenCorrecto);
+      renderizarOrdenar();
+    });
+
+    btnVerificarOrden.addEventListener("click", () => {
+      const correcto = ACTIVIDADES_DATA[actTemaActual].ordenCorrecto;
+      const aciertosEnPosicion = pasosOrdenarActuales.filter((paso, i) => paso === correcto[i]).length;
+      const esIgual = aciertosEnPosicion === correcto.length;
+
+      feedbackOrden.classList.remove("hidden");
+      if (esIgual) {
+        feedbackOrden.innerHTML = "<p><strong>¡Excelente!</strong> Ordenaste correctamente los 5 pasos del procedimiento según lo aprendido en la guía.</p>";
+      } else {
+        feedbackOrden.innerHTML = `<p><strong>Tienes ${aciertosEnPosicion} de ${correcto.length} pasos en su posición correcta.</strong> Revisa con calma el orden lógico desde la preparación inicial hasta la verificación final e inténtalo de nuevo.</p>`;
+      }
+    });
+
+    function actualizarSeleccionCarrito() {
+      const tarjetas = carreterasTripleGrid.querySelectorAll(".carretera-carril-card");
+      tarjetas.forEach((card, i) => {
+        card.classList.toggle("seleccionado", i === carrilSeleccionado);
+      });
+      carritoEtiqueta.textContent = `Carretera ${carrilSeleccionado + 1}`;
+    }
+
+    function configurarControlesModoCaso() {
+      const esCarrito = modoJuegoActual === "carrito";
+      const esLaser = modoJuegoActual === "laser";
+      const esSoloCasos = modoJuegoActual === "casos";
+
+      pistaCarritoEscena.classList.toggle("hidden", !esCarrito);
+      arenaVisual.classList.toggle("hidden", !esLaser);
+      carrilesGrid.classList.toggle("hidden", esCarrito);
+      casoEscenario.classList.toggle("hidden", !esSoloCasos);
+    }
+
+    function prepararRondaCasos() {
+      limpiarTemporizadorAvance();
+      const banco = ACTIVIDADES_DATA[actTemaActual].casos;
+      const elegidos = barajarArray(banco).slice(0, 5);
+      rondaCasos = elegidos.map((caso) => {
+        const pares = caso.opciones.map((txt, originalIdx) => ({
+          texto: txt,
+          esCorrecta: originalIdx === caso.correcta
+        }));
+        const mezcladas = barajarArray(pares);
+        return {
+          tipo: caso.tipo,
+          pregunta: caso.pregunta,
+          escenario: caso.escenario,
+          explicacion: caso.explicacion,
+          opcionesMezcladas: mezcladas,
+          indiceCorrecto: mezcladas.findIndex((o) => o.esCorrecta)
+        };
+      });
+
+      indiceCasoActual = 0;
+      aciertosRondaCasos = 0;
+      resumenCasos.classList.add("hidden");
+      resumenCasos.innerHTML = "";
+      configurarControlesModoCaso();
+      renderizarCasoActual();
+    }
+
+    function renderizarCasoActual() {
+      limpiarTemporizadorAvance();
+      casoPuntaje.textContent = `Aciertos: ${aciertosRondaCasos}`;
+
+      if (indiceCasoActual >= rondaCasos.length) {
+        casoProgreso.textContent = "Ronda completada";
+        casoTipo.textContent = "Evaluación finalizada";
+        casoPregunta.textContent = "¡Completaste los 5 retos de esta ronda!";
+        casoEscenario.textContent = "Revisa tu puntaje o genera nuevos casos para seguir practicando.";
+        carrilesGrid.innerHTML = "";
+        carreterasTripleGrid.innerHTML = "";
+        pistaCarritoEscena.classList.add("hidden");
+        arenaVisual.classList.add("hidden");
+        feedbackCaso.classList.add("hidden");
+        btnSiguienteCaso.classList.add("hidden");
+        resumenCasos.classList.remove("hidden");
+        resumenCasos.innerHTML = `
+          <h4>Resultado final: ${aciertosRondaCasos} de ${rondaCasos.length} aciertos</h4>
+          <p>Haz clic en <strong>"Reiniciar / Mezclar"</strong> para jugar con otra ronda sorteada.</p>
+        `;
+        return;
+      }
+
+      const actual = rondaCasos[indiceCasoActual];
+      casoRespondido = false;
+      carrilSeleccionado = 1;
+      rayoLaser.classList.add("hidden");
+      feedbackCaso.classList.add("hidden");
+      feedbackCaso.innerHTML = "";
+      btnSiguienteCaso.classList.add("hidden");
+      carritoCentralBox.classList.remove("llegada-ok", "llegada-error");
+
+      casoProgreso.textContent = `Reto ${indiceCasoActual + 1} / ${rondaCasos.length}`;
+      casoTipo.textContent = actual.tipo;
+      casoPregunta.textContent = actual.pregunta;
+      casoEscenario.textContent = actual.escenario;
+
+      const letras = ["A", "B", "C"];
+
+      if (modoJuegoActual === "carrito") {
+        carreterasTripleGrid.innerHTML = actual.opcionesMezcladas
+          .map(
+            (op, idx) => `
+            <div class="carretera-carril-card ${idx === carrilSeleccionado ? "seleccionado" : ""}" data-carril="${idx}" role="button" tabindex="0">
+              <div class="cuadrito-respuesta-flotante">
+                <strong>${letras[idx]}.</strong> ${op.texto}
+              </div>
+              <span class="carretera-etiqueta-inferior">Carretera ${idx + 1}</span>
+            </div>
+          `
+          )
+          .join("");
+
+        carreterasTripleGrid.querySelectorAll(".carretera-carril-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            if (casoRespondido) return;
+            carrilSeleccionado = Number(card.dataset.carril);
+            actualizarSeleccionCarrito();
+            evaluarSeleccion("Carrito");
+          });
+        });
+
+        actualizarSeleccionCarrito();
+      } else {
+        carrilesGrid.innerHTML = actual.opcionesMezcladas
+          .map(
+            (op, idx) => `
+            <button type="button" class="opcion-reto-fila" data-carril="${idx}">
+              <span class="opcion-reto-letra">${letras[idx]}</span>
+              <span>${op.texto}</span>
+            </button>
+          `
+          )
+          .join("");
+
+        carrilesGrid.querySelectorAll(".opcion-reto-fila").forEach((fila) => {
+          fila.addEventListener("click", () => {
+            if (casoRespondido) return;
+            carrilSeleccionado = Number(fila.dataset.carril);
+            if (modoJuegoActual === "casos") {
+              evaluarSeleccion("Caso");
+            } else {
+              carrilesGrid.querySelectorAll(".opcion-reto-fila").forEach((f, i) => {
+                f.classList.toggle("seleccionado", i === carrilSeleccionado);
+              });
+            }
+          });
+        });
+      }
+    }
+
+    function evaluarSeleccion(metodoUsado) {
+      if (casoRespondido || indiceCasoActual >= rondaCasos.length) return;
+      casoRespondido = true;
+
+      const actual = rondaCasos[indiceCasoActual];
+      const acerto = carrilSeleccionado === actual.indiceCorrecto;
+      if (acerto) {
+        aciertosRondaCasos++;
+        casoPuntaje.textContent = `Aciertos: ${aciertosRondaCasos}`;
+      }
+
+      if (modoJuegoActual === "carrito") {
+        const tarjetas = carreterasTripleGrid.querySelectorAll(".carretera-carril-card");
+        tarjetas.forEach((card, idx) => {
+          if (idx === actual.indiceCorrecto) {
+            card.classList.add("correcta");
+          } else if (idx === carrilSeleccionado && !acerto) {
+            card.classList.add("incorrecta");
+          }
+        });
+
+        carritoCentralBox.classList.toggle("llegada-ok", acerto);
+        carritoCentralBox.classList.toggle("llegada-error", !acerto);
+
+        const fraseMotivadora = FRASES_MOTIVADORAS[indiceCasoActual % FRASES_MOTIVADORAS.length];
+        feedbackCaso.classList.remove("hidden");
+
+        if (acerto) {
+          feedbackCaso.innerHTML = `
+            <div class="mensaje-estado-carrito">
+              <span class="icono-resultado-grande icono-resultado-ok">✓</span>
+              <div>
+                <p><strong>${fraseMotivadora}</strong></p>
+                <p>${actual.explicacion}</p>
+              </div>
+            </div>
+          `;
+        } else {
+          feedbackCaso.innerHTML = `
+            <div class="mensaje-estado-carrito">
+              <span class="icono-resultado-grande icono-resultado-x">✗</span>
+              <div>
+                <p><strong>Se le recomienda volver a leer la guía.</strong></p>
+                <p>${actual.explicacion}</p>
+              </div>
+            </div>
+          `;
+        }
+
+        temporizadorAvance = setTimeout(() => {
+          indiceCasoActual++;
+          renderizarCasoActual();
+        }, 2400);
+        return;
+      }
+
+      const filas = carrilesGrid.querySelectorAll(".opcion-reto-fila");
+      filas.forEach((fila, idx) => {
+        fila.disabled = true;
+        if (idx === actual.indiceCorrecto) {
+          fila.classList.add("correcta");
+        } else if (idx === carrilSeleccionado && !acerto) {
+          fila.classList.add("incorrecta");
+        }
+      });
+
+      const letras = ["A", "B", "C"];
+      feedbackCaso.classList.remove("hidden");
+      feedbackCaso.innerHTML = acerto
+        ? `<p><strong>¡Respuesta acertada (${metodoUsado})!</strong> Elegiste la <strong>Opción ${letras[carrilSeleccionado]}</strong>. ${actual.explicacion}</p>`
+        : `<p><strong>No es la opción más segura (${metodoUsado}).</strong> La respuesta correcta es la <strong>Opción ${letras[actual.indiceCorrecto]}</strong>. ${actual.explicacion}</p>`;
+
+      btnSiguienteCaso.classList.remove("hidden");
+    }
+
+    function moverCarrilConTeclado(delta) {
+      if (casoRespondido || modoJuegoActual !== "carrito" || panelJuegoCasos.classList.contains("hidden")) return;
+      carrilSeleccionado = (carrilSeleccionado + delta + 3) % 3;
+      actualizarSeleccionCarrito();
+    }
+
+    btnCarrilIzq.addEventListener("click", () => moverCarrilConTeclado(-1));
+    btnCarrilDer.addEventListener("click", () => moverCarrilConTeclado(1));
+    btnConfirmarCarrito.addEventListener("click", () => evaluarSeleccion("Carrito"));
+
+    document.addEventListener("keydown", (e) => {
+      if (!secActividades.classList.contains("active")) return;
+      if (modoJuegoActual !== "carrito" || panelJuegoCasos.classList.contains("hidden")) return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        moverCarrilConTeclado(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        moverCarrilConTeclado(1);
+      } else if (e.key === "Enter" && !casoRespondido) {
+        e.preventDefault();
+        evaluarSeleccion("Carrito");
+      }
+    });
+
+    btnDispararLaser.addEventListener("click", () => {
+      if (casoRespondido || indiceCasoActual >= rondaCasos.length) return;
+      const pctLeft = carrilSeleccionado === 0 ? "16.6%" : carrilSeleccionado === 1 ? "50%" : "83.3%";
+      rayoLaser.style.left = pctLeft;
+      rayoLaser.classList.remove("hidden");
+      setTimeout(() => {
+        rayoLaser.classList.add("hidden");
+      }, 450);
+      evaluarSeleccion("Rayo láser");
+    });
+
+    btnSiguienteCaso.addEventListener("click", () => {
+      indiceCasoActual++;
+      renderizarCasoActual();
+    });
+
+    function abrirMinijuego(modo) {
+      limpiarTemporizadorAvance();
+      modoJuegoActual = modo;
+      vistaSelectorMinijuego.classList.add("hidden");
+      vistaMinijuegoActivo.classList.remove("hidden");
+
+      const labelTema = actTemaActual === "preventivo" ? "Mantenimiento Preventivo" : "Mantenimiento Correctivo";
+      etiquetaMantenimientoJuego.textContent = labelTema;
+
+      if (modo === "ordenar") {
+        panelJuegoOrdenar.classList.remove("hidden");
+        panelJuegoCasos.classList.add("hidden");
+        pasosOrdenarActuales = crearPasosMezclados(ACTIVIDADES_DATA[actTemaActual].ordenCorrecto);
+        renderizarOrdenar();
+      } else {
+        panelJuegoOrdenar.classList.add("hidden");
+        panelJuegoCasos.classList.remove("hidden");
+        prepararRondaCasos();
+      }
+    }
+
+    actTabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        actTemaActual = btn.dataset.actTema;
+        actTabButtons.forEach((b) => b.classList.toggle("active", b.dataset.actTema === actTemaActual));
+      });
+    });
+
+    selectorOpcionBtns.forEach((btn) => {
+      btn.addEventListener("click", () => abrirMinijuego(btn.dataset.modoJuego));
+    });
+
+    btnVolverSelector.addEventListener("click", abrirPantallaSelectorMinijuego);
+
+    btnReiniciarJuego.addEventListener("click", () => {
+      abrirMinijuego(modoJuegoActual);
+    });
+// ==================== LÓGICA DE ACTIVIDADES Y PANTALLAS SEPARADAS ====================
+    let actTemaActual = "preventivo";
+    let modoJuegoActual = "casos";
+    let pasosOrdenarActuales = [];
+    let rondaCasos = [];
+    let indiceCasoActual = 0;
+    let aciertosRondaCasos = 0;
+    let carrilSeleccionado = 1;
+    let casoRespondido = false;
+    let temporizadorAvance = null;
+
+    const vistaSelectorMinijuego = document.getElementById("vista-selector-minijuego");
+    const vistaMinijuegoActivo = document.getElementById("vista-minijuego-activo");
+    const actTabButtons = document.querySelectorAll(".act-tab-btn");
+    const selectorOpcionBtns = document.querySelectorAll(".selector-opcion-btn");
+
+    const btnVolverSelector = document.getElementById("btn-volver-selector");
+    const btnReiniciarJuego = document.getElementById("btn-reiniciar-juego");
+    const etiquetaMantenimientoJuego = document.getElementById("etiqueta-mantenimiento-juego");
+
+    const panelJuegoOrdenar = document.getElementById("panel-juego-ordenar");
+    const panelJuegoCasos = document.getElementById("panel-juego-casos");
+
+    const tituloOrdenar = document.getElementById("titulo-ordenar");
+    const descOrdenar = document.getElementById("desc-ordenar");
+    const listaOrdenar = document.getElementById("lista-ordenar");
+    const btnVerificarOrden = document.getElementById("btn-verificar-orden");
+    const btnMezclarOrden = document.getElementById("btn-mezclar-orden");
+    const feedbackOrden = document.getElementById("feedback-orden");
+
+    const casoProgreso = document.getElementById("caso-progreso");
+    const casoPuntaje = document.getElementById("caso-puntaje");
+    const casoTipo = document.getElementById("caso-tipo");
+    const casoPregunta = document.getElementById("caso-pregunta");
+    const casoEscenario = document.getElementById("caso-escenario");
+    const carrilesGrid = document.getElementById("carriles-grid");
+
+    const pistaCarritoEscena = document.getElementById("pista-carrito-escena");
+    const carreterasTripleGrid = document.getElementById("carreteras-triple-grid");
+    const carritoCentralBox = document.getElementById("carrito-central-box");
+    const carritoUnidad = document.getElementById("carrito-unidad");
+    const carritoEtiqueta = document.getElementById("carrito-etiqueta");
+    const btnCarrilIzq = document.getElementById("btn-carril-izq");
+    const btnCarrilDer = document.getElementById("btn-carril-der");
+    const btnConfirmarCarrito = document.getElementById("btn-confirmar-carrito");
+
+    const arenaVisual = document.getElementById("arena-visual");
+    const btnDispararLaser = document.getElementById("btn-disparar-laser");
+    const rayoLaser = document.getElementById("rayo-laser");
+
+    const feedbackCaso = document.getElementById("feedback-caso");
+    const btnSiguienteCaso = document.getElementById("btn-siguiente-caso");
+    const resumenCasos = document.getElementById("resumen-casos");
+
+    function limpiarTemporizadorAvance() {
+      if (temporizadorAvance) {
+        clearTimeout(temporizadorAvance);
+        temporizadorAvance = null;
+      }
+    }
+
+    function barajarArray(arr) {
+      const copia = [...arr];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    }
+
+    function crearPasosMezclados(ordenCorrecto) {
+      let mezclados = barajarArray(ordenCorrecto);
+      if (JSON.stringify(mezclados) === JSON.stringify(ordenCorrecto)) {
+        mezclados = [...mezcladas.slice(1), mezcladas[0]];
+      }
+      return mezclados;
+    }
+
+    function abrirPantallaSelectorMinijuego() {
+      limpiarTemporizadorAvance();
+      vistaSelectorMinijuego.classList.remove("hidden");
+      vistaMinijuegoActivo.classList.add("hidden");
+    }
+
+    function renderizarOrdenar() {
+      const data = ACTIVIDADES_DATA[actTemaActual];
+      const nombreTema = actTemaActual === "preventivo" ? "Preventivo" : "Correctivo";
+      tituloOrdenar.textContent = `Ordena paso a paso: Mantenimiento ${nombreTema}`;
+      descOrdenar.textContent = data.ordenarDesc;
+      feedbackOrden.classList.add("hidden");
+      feedbackOrden.innerHTML = "";
+
+      listaOrdenar.innerHTML = pasosOrdenarActuales
+        .map(
+          (texto, idx) => `
+          <div class="puzzle-item">
+            <span class="puzzle-texto">${texto}</span>
+            <div class="puzzle-controles">
+              <button type="button" class="btn-mini" data-move="up" data-idx="${idx}" ${idx === 0 ? "disabled" : ""}>↑</button>
+              <button type="button" class="btn-mini" data-move="down" data-idx="${idx}" ${
+            idx === pasosOrdenarActuales.length - 1 ? "disabled" : ""
+          }>↓</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    listaOrdenar.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-move]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const dir = btn.dataset.move;
+
+      if (dir === "up" && idx > 0) {
+        [pasosOrdenarActuales[idx - 1], pasosOrdenarActuales[idx]] = [
+          pasosOrdenarActuales[idx],
+          pasosOrdenarActuales[idx - 1]
+        ];
+      } else if (dir === "down" && idx < pasosOrdenarActuales.length - 1) {
+        [pasosOrdenarActuales[idx + 1], pasosOrdenarActuales[idx]] = [
+          pasosOrdenarActuales[idx],
+          pasosOrdenarActuales[idx + 1]
+        ];
+      }
+      renderizarOrdenar();
+    });
+
+    btnMezclarOrden.addEventListener("click", () => {
+      pasosOrdenarActuales = crearPasosMezclados(ACTIVIDADES_DATA[actTemaActual].ordenCorrecto);
+      renderizarOrdenar();
+    });
+
+    btnVerificarOrden.addEventListener("click", () => {
+      const correcto = ACTIVIDADES_DATA[actTemaActual].ordenCorrecto;
+      const aciertosEnPosicion = pasosOrdenarActuales.filter((paso, i) => paso === correcto[i]).length;
+      const esIgual = aciertosEnPosicion === correcto.length;
+
+      feedbackOrden.classList.remove("hidden");
+      if (esIgual) {
+        feedbackOrden.innerHTML = "<p><strong>¡Excelente!</strong> Ordenaste correctamente los 5 pasos del procedimiento según lo aprendido en la guía.</p>";
+      } else {
+        feedbackOrden.innerHTML = `<p><strong>Tienes ${aciertosEnPosicion} de ${correcto.length} pasos en su posición correcta.</strong> Revisa con calma el orden lógico desde la preparación inicial hasta la verificación final e inténtalo de nuevo.</p>`;
+      }
+    });
+
+    function actualizarSeleccionCarrito() {
+      const tarjetas = carreterasTripleGrid.querySelectorAll(".carretera-carril-card");
+      tarjetas.forEach((card, i) => {
+        card.classList.toggle("seleccionado", i === carrilSeleccionado);
+      });
+      carritoEtiqueta.textContent = `Carretera ${carrilSeleccionado + 1}`;
+    }
+
+    function configurarControlesModoCaso() {
+      const esCarrito = modoJuegoActual === "carrito";
+      const esLaser = modoJuegoActual === "laser";
+      const esSoloCasos = modoJuegoActual === "casos";
+
+      pistaCarritoEscena.classList.toggle("hidden", !esCarrito);
+      arenaVisual.classList.toggle("hidden", !esLaser);
+      carrilesGrid.classList.toggle("hidden", esCarrito);
+      casoEscenario.classList.toggle("hidden", !esSoloCasos);
+    }
+
+    function prepararRondaCasos() {
+      limpiarTemporizadorAvance();
+      const banco = ACTIVIDADES_DATA[actTemaActual].casos;
+      const elegidos = barajarArray(banco).slice(0, 5);
+      rondaCasos = elegidos.map((caso) => {
+        const pares = caso.opciones.map((txt, originalIdx) => ({
+          texto: txt,
+          esCorrecta: originalIdx === caso.correcta
+        }));
+        const mezcladas = barajarArray(pares);
+        return {
+          tipo: caso.tipo,
+          pregunta: caso.pregunta,
+          escenario: caso.escenario,
+          explicacion: caso.explicacion,
+          opcionesMezcladas: mezcladas,
+          indiceCorrecto: mezcladas.findIndex((o) => o.esCorrecta)
+        };
+      });
+
+      indiceCasoActual = 0;
+      aciertosRondaCasos = 0;
+      resumenCasos.classList.add("hidden");
+      resumenCasos.innerHTML = "";
+      configurarControlesModoCaso();
+      renderizarCasoActual();
+    }
+
+    function renderizarCasoActual() {
+      limpiarTemporizadorAvance();
+      casoPuntaje.textContent = `Aciertos: ${aciertosRondaCasos}`;
+
+      if (indiceCasoActual >= rondaCasos.length) {
+        casoProgreso.textContent = "Ronda completada";
+        casoTipo.textContent = "Evaluación finalizada";
+        casoPregunta.textContent = "¡Completaste los 5 retos de esta ronda!";
+        casoEscenario.textContent = "Revisa tu puntaje o genera nuevos casos para seguir practicando.";
+        carrilesGrid.innerHTML = "";
+        carreterasTripleGrid.innerHTML = "";
+        pistaCarritoEscena.classList.add("hidden");
+        arenaVisual.classList.add("hidden");
+        feedbackCaso.classList.add("hidden");
+        btnSiguienteCaso.classList.add("hidden");
+        resumenCasos.classList.remove("hidden");
+        resumenCasos.innerHTML = `
+          <h4>Resultado final: ${aciertosRondaCasos} de ${rondaCasos.length} aciertos</h4>
+          <p>Haz clic en <strong>"Reiniciar / Mezclar"</strong> para jugar con otra ronda sorteada.</p>
+        `;
+        return;
+      }
+
+      const actual = rondaCasos[indiceCasoActual];
+      casoRespondido = false;
+      carrilSeleccionado = 1;
+      rayoLaser.classList.add("hidden");
+      feedbackCaso.classList.add("hidden");
+      feedbackCaso.innerHTML = "";
+      btnSiguienteCaso.classList.add("hidden");
+      carritoCentralBox.classList.remove("llegada-ok", "llegada-error");
+
+      casoProgreso.textContent = `Reto ${indiceCasoActual + 1} / ${rondaCasos.length}`;
+      casoTipo.textContent = actual.tipo;
+      casoPregunta.textContent = actual.pregunta;
+      casoEscenario.textContent = actual.escenario;
+
+      const letras = ["A", "B", "C"];
+
+      if (modoJuegoActual === "carrito") {
+        carreterasTripleGrid.innerHTML = actual.opcionesMezcladas
+          .map(
+            (op, idx) => `
+            <div class="carretera-carril-card ${idx === carrilSeleccionado ? "seleccionado" : ""}" data-carril="${idx}" role="button" tabindex="0">
+              <div class="cuadrito-respuesta-flotante">
+                <strong>${letras[idx]}.</strong> ${op.texto}
+              </div>
+              <span class="carretera-etiqueta-inferior">Carretera ${idx + 1}</span>
+            </div>
+          `
+          )
+          .join("");
+
+        carreterasTripleGrid.querySelectorAll(".carretera-carril-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            if (casoRespondido) return;
+            carrilSeleccionado = Number(card.dataset.carril);
+            actualizarSeleccionCarrito();
+            evaluarSeleccion("Carrito");
+          });
+        });
+
+        actualizarSeleccionCarrito();
+      } else {
+        carrilesGrid.innerHTML = actual.opcionesMezcladas
+          .map(
+            (op, idx) => `
+            <button type="button" class="opcion-reto-fila" data-carril="${idx}">
+              <span class="opcion-reto-letra">${letras[idx]}</span>
+              <span>${op.texto}</span>
+            </button>
+          `
+          )
+          .join("");
+
+        carrilesGrid.querySelectorAll(".opcion-reto-fila").forEach((fila) => {
+          fila.addEventListener("click", () => {
+            if (casoRespondido) return;
+            carrilSeleccionado = Number(fila.dataset.carril);
+            if (modoJuegoActual === "casos") {
+              evaluarSeleccion("Caso");
+            } else {
+              carrilesGrid.querySelectorAll(".opcion-reto-fila").forEach((f, i) => {
+                f.classList.toggle("seleccionado", i === carrilSeleccionado);
+              });
+            }
+          });
+        });
+      }
+    }
+
+    function evaluarSeleccion(metodoUsado) {
+      if (casoRespondido || indiceCasoActual >= rondaCasos.length) return;
+      casoRespondido = true;
+
+      const actual = rondaCasos[indiceCasoActual];
+      const acerto = carrilSeleccionado === actual.indiceCorrecto;
+      if (acerto) {
+        aciertosRondaCasos++;
+        casoPuntaje.textContent = `Aciertos: ${aciertosRondaCasos}`;
+      }
+
+      if (modoJuegoActual === "carrito") {
+        const tarjetas = carreterasTripleGrid.querySelectorAll(".carretera-carril-card");
+        tarjetas.forEach((card, idx) => {
+          if (idx === actual.indiceCorrecto) {
+            card.classList.add("correcta");
+          } else if (idx === carrilSeleccionado && !acerto) {
+            card.classList.add("incorrecta");
+          }
+        });
+
+        carritoCentralBox.classList.toggle("llegada-ok", acerto);
+        carritoCentralBox.classList.toggle("llegada-error", !acerto);
+
+        const fraseMotivadora = FRASES_MOTIVADORAS[indiceCasoActual % FRASES_MOTIVADORAS.length];
+        feedbackCaso.classList.remove("hidden");
+
+        if (acerto) {
+          feedbackCaso.innerHTML = `
+            <div class="mensaje-estado-carrito">
+              <span class="icono-resultado-grande icono-resultado-ok">✓</span>
+              <div>
+                <p><strong>${fraseMotivadora}</strong></p>
+                <p>${actual.explicacion}</p>
+              </div>
+            </div>
+          `;
+        } else {
+          feedbackCaso.innerHTML = `
+            <div class="mensaje-estado-carrito">
+              <span class="icono-resultado-grande icono-resultado-x">✗</span>
+              <div>
+                <p><strong>Se le recomienda volver a leer la guía.</strong></p>
+                <p>${actual.explicacion}</p>
+              </div>
+            </div>
+          `;
+        }
+
+        temporizadorAvance = setTimeout(() => {
+          indiceCasoActual++;
+          renderizarCasoActual();
+        }, 2400);
+        return;
+      }
+
+      const filas = carrilesGrid.querySelectorAll(".opcion-reto-fila");
+      filas.forEach((fila, idx) => {
+        fila.disabled = true;
+        if (idx === actual.indiceCorrecto) {
+          fila.classList.add("correcta");
+        } else if (idx === carrilSeleccionado && !acerto) {
+          fila.classList.add("incorrecta");
+        }
+      });
+
+      const letras = ["A", "B", "C"];
+      feedbackCaso.classList.remove("hidden");
+      feedbackCaso.innerHTML = acerto
+        ? `<p><strong>¡Respuesta acertada (${metodoUsado})!</strong> Elegiste la <strong>Opción ${letras[carrilSeleccionado]}</strong>. ${actual.explicacion}</p>`
+        : `<p><strong>No es la opción más segura (${metodoUsado}).</strong> La respuesta correcta es la <strong>Opción ${letras[actual.indiceCorrecto]}</strong>. ${actual.explicacion}</p>`;
+
+      btnSiguienteCaso.classList.remove("hidden");
+    }
+
+    function moverCarrilConTeclado(delta) {
+      if (casoRespondido || modoJuegoActual !== "carrito" || panelJuegoCasos.classList.contains("hidden")) return;
+      carrilSeleccionado = (carrilSeleccionado + delta + 3) % 3;
+      actualizarSeleccionCarrito();
+    }
+
+    btnCarrilIzq.addEventListener("click", () => moverCarrilConTeclado(-1));
+    btnCarrilDer.addEventListener("click", () => moverCarrilConTeclado(1));
+    btnConfirmarCarrito.addEventListener("click", () => evaluarSeleccion("Carrito"));
+
+    document.addEventListener("keydown", (e) => {
+      if (!secActividades.classList.contains("active")) return;
+      if (modoJuegoActual !== "carrito" || panelJuegoCasos.classList.contains("hidden")) return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        moverCarrilConTeclado(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        moverCarrilConTeclado(1);
+      } else if (e.key === "Enter" && !casoRespondido) {
+        e.preventDefault();
+        evaluarSeleccion("Carrito");
+      }
+    });
+
+    btnDispararLaser.addEventListener("click", () => {
+      if (casoRespondido || indiceCasoActual >= rondaCasos.length) return;
+      const pctLeft = carrilSeleccionado === 0 ? "16.6%" : carrilSeleccionado === 1 ? "50%" : "83.3%";
+      rayoLaser.style.left = pctLeft;
+      rayoLaser.classList.remove("hidden");
+      setTimeout(() => {
+        rayoLaser.classList.add("hidden");
+      }, 450);
+      evaluarSeleccion("Rayo láser");
+    });
+
+    btnSiguienteCaso.addEventListener("click", () => {
+      indiceCasoActual++;
+      renderizarCasoActual();
+    });
+
+    function abrirMinijuego(modo) {
+      limpiarTemporizadorAvance();
+      modoJuegoActual = modo;
+      vistaSelectorMinijuego.classList.add("hidden");
+      vistaMinijuegoActivo.classList.remove("hidden");
+
+      const labelTema = actTemaActual === "preventivo" ? "Mantenimiento Preventivo" : "Mantenimiento Correctivo";
+      etiquetaMantenimientoJuego.textContent = labelTema;
+
+      if (modo === "ordenar") {
+        panelJuegoOrdenar.classList.remove("hidden");
+        panelJuegoCasos.classList.add("hidden");
+        pasosOrdenarActuales = crearPasosMezclados(ACTIVIDADES_DATA[actTemaActual].ordenCorrecto);
+        renderizarOrdenar();
+      } else {
+        panelJuegoOrdenar.classList.add("hidden");
+        panelJuegoCasos.classList.remove("hidden");
+        prepararRondaCasos();
+      }
+    }
+
+    actTabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        actTemaActual = btn.dataset.actTema;
+        actTabButtons.forEach((b) => b.classList.toggle("active", b.dataset.actTema === actTemaActual));
+      });
+    });
+
+    selectorOpcionBtns.forEach((btn) => {
+      btn.addEventListener("click", () => abrirMinijuego(btn.dataset.modoJuego));
+    });
+
+    btnVolverSelector.addEventListener("click", abrirPantallaSelectorMinijuego);
+
+    btnReiniciarJuego.addEventListener("click", () => {
+      abrirMinijuego(modoJuegoActual);
+    });
